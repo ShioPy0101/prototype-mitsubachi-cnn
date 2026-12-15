@@ -1,0 +1,40 @@
+# 学習設定（--set key=value で上書き可能。例: --set model=nano crop_sec=1.0 aug.enabled=false）
+data: data/prepared/full
+features: features.json  # data 内の正規化パラメータファイル（fmin 等の特徴量設定を含む）
+model: tiny          # nano | tiny | small
+cmn: true            # 窓内正規化: true=CMN（帯域ごとの時間平均を減算）| cmvn（さらに標準偏差で除算）| false
+crop_sec: 2.0        # 入力長（秒）
+crop_fill: pad        # 発話がクロップより短い場合: pad（無音で埋める）| concat（同じ言語の別発話を連結）
+batch_size: 256
+epochs: 30
+lr: 0.004
+weight_decay: 0.01
+warmup_epochs: 1
+dropout: 0.2
+label_smoothing: 0.0
+patience: 6          # Early Stopping（dev Macro F1 が改善しないエポック数）
+crops_per_utt: 2     # 1 エポックの長さ = 学習発話数 × crops_per_utt
+balance: lang_gender # 抽出の重み付け: lang_gender（言語×性別とクラスを均等化）| none
+val_crops: 3
+num_workers: 14
+seed: 0
+noise_dir: null      # 利用許諾済み環境音 wav のディレクトリ（任意）
+aug:
+  enabled: true
+  p_speed: 0.5
+  speed_range: [0.9, 1.1]
+  p_reverb: 0.4
+  rt60_range: [0.2, 1.2]
+  p_filter: 0.4
+  p_noise: 0.7
+  snr_range: [0.0, 25.0]
+  p_babble: 0.15
+  p_gain: 0.8
+  gain_db_range: [-25.0, 6.0]
+  p_clip: 0.15
+  p_freq_warp: 0.0
+  warp_range: [0.88, 1.12]
+  spec_time_masks: 2
+  spec_time_width: 20
+  spec_freq_masks: 2
+  spec_freq_width: 6

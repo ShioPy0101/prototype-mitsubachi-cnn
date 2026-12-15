@@ -1,0 +1,34 @@
+[project]
+name = "mitsubachi-lid"
+version = "0.1.0"
+description = "Lightweight spoken language identification (LID) CNN for Mitsubachi (research prototype)"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=2.0",
+  "scipy>=1.13",
+  "soundfile>=0.12",
+  "pyyaml>=6.0",
+  "torch>=2.5",
+  "onnx>=1.17",
+  "onnxruntime>=1.20",
+  "tqdm>=4.66",
+  "transformers>=5.27.1",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,22 @@
+# Final: Stage A〜D（dev のみ）で選んだ候補を長めに学習する（30 エポック, patience 8）。
+#  - 入力 8 秒（6→8 秒で dev F1 +0.03、10 秒は頭打ち）。stream 推論では窓長は推論コストに影響しない
+#  - 短い発話は無音で埋める（concat は 6 秒で +0.007 だが 10 秒で −0.06。dev のクロップは無音埋めのため不一致が出る）
+#  - Whisper-base 蒸留（同条件で +0.01〜0.03）
+#  - Mel 24 / 40 は同等だったため両方（24 は MACs が約 16% 少ない）、軽量側として ds1d_t
+common:
+  epochs: 30
+  patience: 8
+  crop_sec: 8.0
+  crop_fill: pad
+  aug: {p_freq_warp: 0.8}
+  teacher: "npz:teacher_whisper-base_train.npz"
+  kd_alpha: 0.8
+  kd_temp: 2.0
+  ds1d_s: &s {arch: ds1d, stem: {ch: 64, k: 3, stride: 1}, kernel: 5, pool: stats,
+              blocks: [[64, 2, 1], [64, 1, 2], [96, 2, 1], [96, 1, 2], [128, 1, 4]]}
+  ds1d_t: &t {arch: ds1d, stem: {ch: 32, k: 3, stride: 1}, kernel: 5, pool: stats,
+              blocks: [[32, 2, 1], [48, 1, 2], [64, 2, 1], [64, 1, 4]]}
+runs:
+  f_ds1d_s_8s: {model: *s}
+  f_ds1d_s_mel24_8s: {model: *s, features: {n_mels: 24}}
+  f_ds1d_t_8s: {model: *t}

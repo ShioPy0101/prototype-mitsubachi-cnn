@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mitsubachi LID ベンチマーク</title>
+    <style>body{font-family:system-ui,sans-serif;margin:24px}pre{background:#f4f5f7;padding:12px;font-size:12px;max-height:70vh;overflow:auto}</style>
+  </head>
+  <body>
+    <h1>Mitsubachi LID ブラウザ実行方式ベンチマーク</h1>
+    <p>URL パラメータ: <code>?models=a,b&amp;backends=lidw-int8,ort-wasm-int8,ort-wasm-fp32,ort-webgpu-fp32&amp;auto=1</code></p>
+    <button id="run">計測開始</button> <a id="dl" style="display:none" download="lid-bench.json">結果 JSON を保存</a>
+    <pre id="log"></pre>
+    <script type="module" src="./src/bench.ts"></script>
+  </body>
+</html>

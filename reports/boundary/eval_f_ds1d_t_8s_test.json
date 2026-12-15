@@ -1,0 +1,313 @@
+{
+ "model": "f_ds1d_t_8s",
+ "format": "int8",
+ "split": "test",
+ "methods": {
+  "fixed_raw": {
+   "clean": {
+    "n_files": 200,
+    "n_gt": 596,
+    "n_pred": 557,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.0395,
+      "recall": 0.0369,
+      "f1": 0.0382
+     },
+     "0.5s": {
+      "precision": 0.07,
+      "recall": 0.0654,
+      "f1": 0.0676
+     },
+     "1s": {
+      "precision": 0.1346,
+      "recall": 0.1258,
+      "f1": 0.1301
+     },
+     "2s": {
+      "precision": 0.2603,
+      "recall": 0.2433,
+      "f1": 0.2515
+     }
+    },
+    "mae_sec": 0.4696,
+    "over_splits": 482,
+    "misses": 521,
+    "insertion_splits": 13,
+    "frame_label_accuracy": 0.4985,
+    "inferences_per_audio_sec": 0.084,
+    "wall_sec": 0.36,
+    "params": {
+     "method": "fixed",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.5,
+     "conf_threshold": 0.0,
+     "switch_penalty": 0.0,
+     "min_segment_sec": 0.0,
+     "snap_radius_sec": 0.0,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 0.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   },
+   "noisy": {
+    "n_files": 200,
+    "n_gt": 596,
+    "n_pred": 972,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.0412,
+      "recall": 0.0671,
+      "f1": 0.051
+     },
+     "0.5s": {
+      "precision": 0.073,
+      "recall": 0.1191,
+      "f1": 0.0906
+     },
+     "1s": {
+      "precision": 0.1327,
+      "recall": 0.2164,
+      "f1": 0.1645
+     },
+     "2s": {
+      "precision": 0.2551,
+      "recall": 0.4161,
+      "f1": 0.3163
+     }
+    },
+    "mae_sec": 0.4742,
+    "over_splits": 843,
+    "misses": 467,
+    "insertion_splits": 33,
+    "frame_label_accuracy": 0.5272,
+    "inferences_per_audio_sec": 0.132,
+    "wall_sec": 0.45,
+    "params": {
+     "method": "fixed",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.5,
+     "conf_threshold": 0.0,
+     "switch_penalty": 0.0,
+     "min_segment_sec": 0.0,
+     "snap_radius_sec": 0.0,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 0.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   }
+  },
+  "stream": {
+   "clean": {
+    "n_files": 200,
+    "n_gt": 596,
+    "n_pred": 517,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.207,
+      "recall": 0.1795,
+      "f1": 0.1923
+     },
+     "0.5s": {
+      "precision": 0.265,
+      "recall": 0.2299,
+      "f1": 0.2462
+     },
+     "1s": {
+      "precision": 0.4101,
+      "recall": 0.3557,
+      "f1": 0.381
+     },
+     "2s": {
+      "precision": 0.5764,
+      "recall": 0.5,
+      "f1": 0.5355
+     }
+    },
+    "mae_sec": 0.353,
+    "over_splits": 305,
+    "misses": 384,
+    "insertion_splits": 13,
+    "frame_label_accuracy": 0.7144,
+    "inferences_per_audio_sec": 3.25,
+    "wall_sec": 4.62,
+    "params": {
+     "method": "stream",
+     "hop_sec": 0.24,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0.0,
+     "switch_penalty": 2.0,
+     "min_segment_sec": 4.0,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   },
+   "noisy": {
+    "n_files": 200,
+    "n_gt": 596,
+    "n_pred": 602,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.0963,
+      "recall": 0.0973,
+      "f1": 0.0968
+     },
+     "0.5s": {
+      "precision": 0.1877,
+      "recall": 0.1896,
+      "f1": 0.1886
+     },
+     "1s": {
+      "precision": 0.3355,
+      "recall": 0.3389,
+      "f1": 0.3372
+     },
+     "2s": {
+      "precision": 0.51,
+      "recall": 0.5151,
+      "f1": 0.5125
+     }
+    },
+    "mae_sec": 0.4588,
+    "over_splits": 400,
+    "misses": 394,
+    "insertion_splits": 19,
+    "frame_label_accuracy": 0.6412,
+    "inferences_per_audio_sec": 3.931,
+    "wall_sec": 5.19,
+    "params": {
+     "method": "stream",
+     "hop_sec": 0.24,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0.0,
+     "switch_penalty": 2.0,
+     "min_segment_sec": 4.0,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   }
+  },
+  "overlap": {
+   "clean": {
+    "n_files": 200,
+    "n_gt": 596,
+    "n_pred": 506,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.166,
+      "recall": 0.1409,
+      "f1": 0.1525
+     },
+     "0.5s": {
+      "precision": 0.2194,
+      "recall": 0.1862,
+      "f1": 0.2015
+     },
+     "1s": {
+      "precision": 0.3794,
+      "recall": 0.3221,
+      "f1": 0.3485
+     },
+     "2s": {
+      "precision": 0.5277,
+      "recall": 0.448,
+      "f1": 0.4846
+     }
+    },
+    "mae_sec": 0.3892,
+    "over_splits": 314,
+    "misses": 404,
+    "insertion_splits": 16,
+    "frame_label_accuracy": 0.6547,
+    "inferences_per_audio_sec": 1.57,
+    "wall_sec": 1.9,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0.0,
+     "switch_penalty": 2.0,
+     "min_segment_sec": 4.0,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   },
+   "noisy": {
+    "n_files": 200,
+    "n_gt": 596,
+    "n_pred": 573,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.0908,
+      "recall": 0.0872,
+      "f1": 0.089
+     },
+     "0.5s": {
+      "precision": 0.1606,
+      "recall": 0.1544,
+      "f1": 0.1574
+     },
+     "1s": {
+      "precision": 0.3176,
+      "recall": 0.3054,
+      "f1": 0.3114
+     },
+     "2s": {
+      "precision": 0.4921,
+      "recall": 0.4732,
+      "f1": 0.4825
+     }
+    },
+    "mae_sec": 0.4869,
+    "over_splits": 391,
+    "misses": 414,
+    "insertion_splits": 23,
+    "frame_label_accuracy": 0.5948,
+    "inferences_per_audio_sec": 1.899,
+    "wall_sec": 2.2,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0.0,
+     "switch_penalty": 2.0,
+     "min_segment_sec": 4.0,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   }
+  }
+ }
+}

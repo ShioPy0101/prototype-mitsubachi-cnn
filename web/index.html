@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mitsubachi LID 検証</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Mitsubachi LID 検証ツール</h1>
+      <p class="note">研究用の検証画面です。音声はブラウザ内だけで処理され、外部に送信されません。</p>
+    </header>
+    <section class="controls">
+      <label>音声ファイル <input id="file" type="file" accept="audio/*" /></label>
+      <label>モデル <select id="model"></select></label>
+      <label>推論方式
+        <select id="backend">
+          <option value="auto">自動（WASM SIMD → WASM → TS）</option>
+          <option value="wasmsimd-int8">自作 WASM SIMD カーネル（重み int8）</option>
+          <option value="wasm-int8">自作 WASM カーネル・SIMD なし（重み int8）</option>
+          <option value="lidw-int8">TypeScript 直接推論（重み int8）</option>
+          <option value="lidw-fp16">TypeScript 直接推論（重み fp16）</option>
+          <option value="lidw-fp32">TypeScript 直接推論（重み fp32）</option>
+          <option value="ort-wasm-int8">ONNX Runtime Web WASM（INT8）</option>
+          <option value="ort-wasm-fp32">ONNX Runtime Web WASM（FP32）</option>
+          <option value="ort-webgpu-fp32">ONNX Runtime Web WebGPU（FP32）</option>
+          <option value="ort-webgpu-fp16">ONNX Runtime Web WebGPU（FP16）</option>
+        </select>
+      </label>
+      <label>境界探索
+        <select id="method">
+          <option value="stream">共有畳み込み（推奨・高速）</option>
+          <option value="overlap">オーバーラップ窓</option>
+          <option value="fixed">固定長・非重複窓</option>
+          <option value="twostage">二段階探索</option>
+        </select>
+      </label>
+      <details>
+        <summary>判定パラメータ</summary>
+        <div class="params">
+          <label>窓シフト (秒) <input id="hop_sec" type="number" step="0.05" min="0.05" /></label>
+          <label>切替ペナルティ <input id="switch_penalty" type="number" step="0.5" min="0" /></label>
+          <label>最短区間 (秒) <input id="min_segment_sec" type="number" step="0.5" min="0" /></label>
+          <label>信頼度しきい値 <input id="conf_threshold" type="number" step="0.05" min="0" max="1" /></label>
+          <label>発話率しきい値 <input id="min_speech_ratio" type="number" step="0.05" min="0" max="1" /></label>
+          <label>無音スナップ半径 (秒) <input id="snap_radius_sec" type="number" step="0.1" min="0" /></label>
+          <label>推論窓 (秒, 0 = 学習時の長さ) <input id="win_sec" type="number" step="0.5" min="0" /></label>
+          <label>境界の再推定範囲 (秒, 共有畳み込みのみ) <input id="refine_sec" type="number" step="0.5" min="0" /></label>
+          <button id="reset">推奨値に戻す</button>
+        </div>
+      </details>
+      <button id="run" disabled>解析</button>
+      <span id="status"></span>
+    </section>
+    <section class="metrics" id="metrics"></section>
+    <section class="viz">
+      <div class="legend" id="legend"></div>
+      <canvas id="wave" height="110"></canvas>
+      <canvas id="timeline" height="34"></canvas>
+      <canvas id="conf" height="80"></canvas>
+      <div class="axis" id="axis"></div>
+    </section>
+    <section>
+      <h2>言語境界の候補</h2>
+      <table id="bounds"><thead><tr><th>位置</th><th>切り替わり</th><th></th></tr></thead><tbody></tbody></table>
+      <h2>区間</h2>
+      <table id="segs"><thead><tr><th>開始</th><th>終了</th><th>言語</th><th>信頼度</th><th></th></tr></thead><tbody></tbody></table>
+    </section>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

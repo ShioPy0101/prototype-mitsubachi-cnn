@@ -1,0 +1,89 @@
+{
+ "model": "c_kd_ds1d_s_6s",
+ "format": "int8",
+ "split": "dev",
+ "methods": {
+  "stream": {
+   "best": {
+    "params": {
+     "switch_penalty": 1.0,
+     "min_segment_sec": 2.0,
+     "conf_threshold": 0.0,
+     "min_speech_ratio": 0.2,
+     "hop_sec": 0.48,
+     "refine_sec": 0.0
+    },
+    "f1_1s_mean": 0.3633,
+    "clean_f1_1s": 0.3952,
+    "noisy_f1_1s": 0.3314
+   },
+   "top5": [
+    {
+     "params": {
+      "switch_penalty": 1.0,
+      "min_segment_sec": 2.0,
+      "conf_threshold": 0.0,
+      "min_speech_ratio": 0.2,
+      "hop_sec": 0.48,
+      "refine_sec": 0.0
+     },
+     "f1_1s_mean": 0.3633,
+     "clean_f1_1s": 0.3952,
+     "noisy_f1_1s": 0.3314
+    },
+    {
+     "params": {
+      "switch_penalty": 1.0,
+      "min_segment_sec": 4.0,
+      "conf_threshold": 0.0,
+      "min_speech_ratio": 0.2,
+      "hop_sec": 0.48,
+      "refine_sec": 0.0
+     },
+     "f1_1s_mean": 0.363,
+     "clean_f1_1s": 0.3946,
+     "noisy_f1_1s": 0.3314
+    },
+    {
+     "params": {
+      "switch_penalty": 1.0,
+      "min_segment_sec": 6.0,
+      "conf_threshold": 0.0,
+      "min_speech_ratio": 0.2,
+      "hop_sec": 0.48,
+      "refine_sec": 0.0
+     },
+     "f1_1s_mean": 0.3595,
+     "clean_f1_1s": 0.395,
+     "noisy_f1_1s": 0.324
+    },
+    {
+     "params": {
+      "switch_penalty": 2.0,
+      "min_segment_sec": 2.0,
+      "conf_threshold": 0.0,
+      "min_speech_ratio": 0.2,
+      "hop_sec": 0.48,
+      "refine_sec": 0.0
+     },
+     "f1_1s_mean": 0.3578,
+     "clean_f1_1s": 0.4,
+     "noisy_f1_1s": 0.3156
+    },
+    {
+     "params": {
+      "switch_penalty": 2.0,
+      "min_segment_sec": 4.0,
+      "conf_threshold": 0.0,
+      "min_speech_ratio": 0.2,
+      "hop_sec": 0.48,
+      "refine_sec": 0.0
+     },
+     "f1_1s_mean": 0.3578,
+     "clean_f1_1s": 0.4,
+     "noisy_f1_1s": 0.3156
+    }
+   ]
+  }
+ }
+}

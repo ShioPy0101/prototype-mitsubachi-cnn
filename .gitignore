@@ -1,0 +1,12 @@
+/data/
+/runs/
+/artifacts/
+/.venv/
+__pycache__/
+*.pyc
+web/node_modules/
+web/dist/
+web/test-results/
+.pytest_cache/
+web/public/ort/
+web/public/bench/
