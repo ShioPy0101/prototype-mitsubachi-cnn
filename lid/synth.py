@@ -42,20 +42,34 @@ def main(argv=None):
     ap.add_argument("--n", type=int, default=120)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--out", default="data/synth")
+    ap.add_argument("--prepared", default=None, help="話者分離データ（例: data/prepared/spk）の dev/test から作る")
     args = ap.parse_args(argv)
     cfg = yaml.safe_load(Path(args.config).read_text())
     langs = cfg["targets"]
     raw = Path(args.raw)
     pool = {}
-    for lang in langs:
-        rows = [json.loads(x) for x in (raw / lang / f"{args.split}.jsonl").read_text().splitlines() if x.strip()]
-        pool[lang] = [raw / r["path"] for r in rows]
+    prep = None
+    if args.prepared:  # 話者分離した前処理済みデータ（data/prepared/spk）の dev / test の話者セッションから切り出す
+        from .data import Prepared
+
+        prep = Prepared(args.prepared, args.split)
+        for lang in langs:
+            pool[lang] = [i for i, e in enumerate(prep.index) if e["lang"] == lang]
+    else:
+        for lang in langs:
+            rows = [json.loads(x) for x in (raw / lang / f"{args.split}.jsonl").read_text().splitlines() if x.strip()]
+            pool[lang] = [raw / r["path"] for r in rows]
     rng = np.random.default_rng((args.seed, 0 if args.split == "dev" else 1))
     out = Path(args.out) / args.split
     out.mkdir(parents=True, exist_ok=True)
     cache: dict[Path, np.ndarray] = {}
 
     def utt(lang: str) -> np.ndarray:
+        if prep is not None:  # 話者セッション（最大 24 秒）から 4〜12 秒の連続区間を切り出す
+            i = pool[lang][int(rng.integers(len(pool[lang])))]
+            L = prep.index[i]["length"]
+            n = min(L, int(rng.uniform(4.0, 12.0) * SR))
+            return prep.wave(i, int(rng.integers(0, L - n + 1)), n)
         while True:
             p = pool[lang][int(rng.integers(len(pool[lang])))]
             if p not in cache:

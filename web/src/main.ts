@@ -1,6 +1,8 @@
 /** 検証用 UI（メインスレッド）。音声のデコード・描画・再生のみを行い、解析は Worker に任せる。 */
 import type { BoundaryParams, Segment, Boundary } from './segment/boundary';
 import { DEFAULT_PARAMS, HOP_SEC } from './segment/boundary';
+import type { AggMethod, Decision, DecisionParams } from './segment/decision';
+import { DEFAULT_DECISION } from './segment/decision';
 
 interface ModelEntry {
   name: string;
@@ -14,6 +16,7 @@ interface ResultMsg {
   result: { segments: Segment[]; boundaries: Boundary[]; windows: { start: number; probs: number[] | null; speech: number }[]; nInferences: number; nFrames: number };
   speech: Uint8Array;
   timings: { featureMs: number; inferMs: number; segmentMs: number; totalMs: number; audioSec: number; rtf: number };
+  decisions: { audio: Decision; segments: Decision[] };
 }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -51,6 +54,35 @@ function currentParams(): BoundaryParams {
     if (!Number.isNaN(v)) (p as unknown as Record<string, number>)[k] = v;
   }
   return p;
+}
+
+function currentDecision(): DecisionParams {
+  const d: DecisionParams = { ...DEFAULT_DECISION, method: ($('dec_method') as HTMLSelectElement).value as AggMethod };
+  const v = parseFloat(($('dec_threshold') as HTMLInputElement).value);
+  if (!Number.isNaN(v)) d.threshold = v;
+  return d;
+}
+
+const REASONS: Record<Decision['reason'], string> = {
+  ok: '',
+  no_speech: '発話なし',
+  too_few_windows: '発話が短い',
+  unknown_class: '対象外の言語',
+  low_confidence: '信頼度不足',
+  disagreement: '窓間で不一致',
+};
+const decisionText = (d: Decision) =>
+  d.decided ? `${langName(d.label)}（${d.conf.toFixed(2)}）` : `判定保留（${REASONS[d.reason]}${d.top >= 0 ? `・最有力 ${langName(d.top)} ${d.conf.toFixed(2)}` : ''}）`;
+
+function renderDecision() {
+  const el = $('decision');
+  if (!last) {
+    el.textContent = '';
+    return;
+  }
+  const d = last.decisions.audio;
+  el.innerHTML = `<strong>音声全体の言語:</strong> <span class="swatch" style="background:${d.decided ? langColor(d.label) : UNCERTAIN}"></span>${decisionText(d)}` +
+    `<span class="note">（発話のある窓 ${d.nWindows} 個を集約。一致率 ${d.agree.toFixed(2)}）</span>`;
 }
 
 function applyRecommended() {
@@ -222,10 +254,11 @@ function renderTables() {
     tr.appendChild(td);
     bt.appendChild(tr);
   }
-  for (const s of last.result.segments) {
+  last.result.segments.forEach((s, i) => {
     const tr = document.createElement('tr');
     const a = s.start * HOP_SEC;
-    tr.innerHTML = `<td>${fmtTime(a)}</td><td>${fmtTime(s.end * HOP_SEC)}</td><td><span class="swatch" style="background:${langColor(s.label)}"></span>${langName(s.label)}</td><td>${s.label >= 0 ? s.conf.toFixed(2) : '-'}</td>`;
+    const d = last!.decisions.segments[i];
+    tr.innerHTML = `<td>${fmtTime(a)}</td><td>${fmtTime(s.end * HOP_SEC)}</td><td><span class="swatch" style="background:${langColor(s.label)}"></span>${langName(s.label)}</td><td>${s.label >= 0 ? s.conf.toFixed(2) : '-'}</td><td>${s.label === -1 ? '-' : decisionText(d)}</td>`;
     const td = document.createElement('td');
     const btn = document.createElement('button');
     btn.textContent = '▶ 再生';
@@ -233,7 +266,7 @@ function renderTables() {
     td.appendChild(btn);
     tr.appendChild(td);
     st.appendChild(tr);
-  }
+  });
 }
 
 function renderLegend() {
@@ -257,7 +290,7 @@ function runAnalysis() {
   if (!audio16k || !Object.keys(ready).length) return;
   status('解析中…');
   ($('run') as HTMLButtonElement).disabled = true;
-  worker.postMessage({ type: 'analyze', id: ++reqId, wave: audio16k.slice(), params: currentParams() });
+  worker.postMessage({ type: 'analyze', id: ++reqId, wave: audio16k.slice(), params: currentParams(), decision: currentDecision() });
 }
 
 async function loadFile(f: File) {
@@ -297,6 +330,7 @@ worker.onmessage = (ev) => {
     renderMetrics();
     drawAll();
     renderTables();
+    renderDecision();
   } else if (m.type === 'error') {
     status('エラー: ' + m.error.split('\n')[0]);
     console.error(m.error);
@@ -319,6 +353,8 @@ async function main() {
     runAnalysis();
   };
   for (const k of PARAM_KEYS) ($(k) as HTMLInputElement).onchange = runAnalysis;
+  ($('dec_method') as HTMLSelectElement).onchange = runAnalysis;
+  ($('dec_threshold') as HTMLInputElement).onchange = runAnalysis;
   $('reset').onclick = () => {
     applyRecommended();
     runAnalysis();

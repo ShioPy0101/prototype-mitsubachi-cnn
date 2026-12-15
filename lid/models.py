@@ -116,7 +116,8 @@ class LidNet(nn.Module):
             return torch.cat([mu, sd], dim=1)
         return x.mean(dim=2)
 
-    def forward(self, x):
+    def embed(self, x):
+        """プーリング後の発話表現（分類層の直前）。話者敵対的学習のヘッドはこれを入力にする（推論・配布物には含めない）。"""
         if self.cmn:
             x = x - x.mean(dim=3, keepdim=True)
             if self.cmn == "cmvn":
@@ -124,8 +125,10 @@ class LidNet(nn.Module):
         if self.arch == "ds1d":
             x = x.squeeze(1)
         x = torch.relu(self.stem_bn(self.stem(x)))
-        x = self.pool(self.blocks(x))
-        x = self.drop(x)
+        return self.pool(self.blocks(x))
+
+    def forward(self, x):
+        x = self.drop(self.embed(x))
         if self.hidden is not None:
             x = torch.relu(self.hidden(x))
         return self.fc(x)

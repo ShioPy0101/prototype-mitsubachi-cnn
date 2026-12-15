@@ -167,3 +167,20 @@ describe.each(Object.keys(manifest.cases))('parity: %s', (name) => {
 it('フィクスチャのモデルが存在する', () => {
   expect(existsSync(join(modelDir, 'model.lidw'))).toBe(true);
 });
+
+describe('decision parity (lid/decision.py)', () => {
+  const d = manifest.decision;
+  it.runIf(!!d)('aggregation and abstention match Python', async () => {
+    const { decide } = await import('../src/segment/decision');
+    for (const c of d.cases) {
+      const r = decide(c.probs, c.speech, manifest.labels.length, d.unknown, c.params);
+      expect(r.label).toBe(c.label);
+      expect(r.top).toBe(c.top);
+      expect(r.nWindows).toBe(c.n_windows);
+      if (c.top >= 0) {
+        expect(Math.abs(r.conf - c.conf)).toBeLessThan(1e-9);
+        expect(Math.abs(r.agree - c.agree)).toBeLessThan(1e-9);
+      }
+    }
+  });
+});
