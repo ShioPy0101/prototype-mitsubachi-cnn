@@ -1,0 +1,130 @@
+{
+ "run": "f_ds1d_s_8s",
+ "model_cfg": {
+  "arch": "ds1d",
+  "stem": {
+   "ch": 64,
+   "k": 3,
+   "stride": 1
+  },
+  "kernel": 5,
+  "pool": "stats",
+  "blocks": [
+   [
+    64,
+    2,
+    1
+   ],
+   [
+    64,
+    1,
+    2
+   ],
+   [
+    96,
+    2,
+    1
+   ],
+   [
+    96,
+    1,
+    2
+   ],
+   [
+    128,
+    1,
+    4
+   ]
+  ],
+  "cmn": true,
+  "dropout": 0.2,
+  "head_hidden": 0
+ },
+ "crop_sec": 8.0,
+ "frames": 798,
+ "n_mels": 40,
+ "params": 47621,
+ "macs": 15439488,
+ "peak_activation_bytes": 331968,
+ "receptive_field_frames": 127,
+ "formats": {
+  "pytorch_fp32": {
+   "dev": {
+    "accuracy": 0.8631,
+    "macro_f1": 0.8615
+   }
+  },
+  "onnx_fp32": {
+   "bytes": 195890,
+   "gzip_bytes": 179684,
+   "dev": {
+    "accuracy": 0.8631,
+    "macro_f1": 0.8615
+   },
+   "agreement_with_pytorch": 1.0,
+   "max_abs_logit_diff": 5e-05,
+   "ort_python_cpu_1thread": {
+    "init_ms": 9.29,
+    "infer_ms": 2.8883
+   }
+  },
+  "onnx_fp16": {
+   "bytes": 102982,
+   "gzip_bytes": 91184,
+   "dev": {
+    "accuracy": 0.8631,
+    "macro_f1": 0.8615
+   },
+   "agreement_with_pytorch": 1.0,
+   "max_abs_logit_diff": 0.01214,
+   "ort_python_cpu_1thread": {
+    "init_ms": 25.71,
+    "infer_ms": 1.8075
+   }
+  },
+  "onnx_int8": {
+   "bytes": 86167,
+   "gzip_bytes": 58779,
+   "dev": {
+    "accuracy": 0.8565,
+    "macro_f1": 0.8568
+   },
+   "agreement_with_pytorch": 0.9743,
+   "max_abs_logit_diff": 0.98902,
+   "ort_python_cpu_1thread": {
+    "init_ms": 12.49,
+    "infer_ms": 0.397
+   }
+  },
+  "lidw_int8": {
+   "bytes": 55528,
+   "gzip_bytes": 52542,
+   "dev": {
+    "accuracy": 0.8634,
+    "macro_f1": 0.8619
+   },
+   "agreement_with_pytorch": 0.9953,
+   "max_abs_logit_diff": 0.18624
+  },
+  "lidw_fp16": {
+   "bytes": 98644,
+   "gzip_bytes": 91336,
+   "dev": {
+    "accuracy": 0.8634,
+    "macro_f1": 0.8619
+   },
+   "agreement_with_pytorch": 0.9997,
+   "max_abs_logit_diff": 0.01382
+  },
+  "lidw_fp32": {
+   "bytes": 192088,
+   "gzip_bytes": 178493,
+   "dev": {
+    "accuracy": 0.8631,
+    "macro_f1": 0.8615
+   },
+   "agreement_with_pytorch": 1.0,
+   "max_abs_logit_diff": 1e-05
+  }
+ }
+}

@@ -1,0 +1,16 @@
+# データセット定義。FLEURS のリビジョンは固定する（README 参照）。
+dataset: google/fleurs
+revision: 70bb2e84b976b7e960aa89f1c648e09c59f894dd
+
+# 分類対象（ラベル順 = モデル出力順）
+targets: [ja_jp, en_us, cmn_hans_cn, ko_kr]
+# unknown クラスの学習に使う対象外言語（train/dev を使用）
+unknown_train: [es_419, fr_fr, de_de, ru_ru, vi_vn, th_th]
+# 学習に一切使わない対象外言語（dev/test のみ。未知言語への誤分類率の評価用）
+unknown_heldout: [yue_hant_hk, it_it, id_id, hi_in, ar_eg]
+
+# 1言語・1分割あたりの最大発話数（null = 全件）
+max_per_split:
+  targets: {train: null, dev: null, test: null}
+  unknown_train: {train: 600, dev: 80, test: 80}
+  unknown_heldout: {train: 0, dev: 80, test: 120}

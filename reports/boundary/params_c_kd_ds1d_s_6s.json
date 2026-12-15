@@ -1,0 +1,10 @@
+{
+ "stream": {
+  "switch_penalty": 1.0,
+  "min_segment_sec": 2.0,
+  "conf_threshold": 0.0,
+  "min_speech_ratio": 0.2,
+  "hop_sec": 0.48,
+  "refine_sec": 0.0
+ }
+}

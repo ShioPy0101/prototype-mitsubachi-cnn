@@ -1,0 +1,5 @@
+# 自前の大型 CNN 教師（teacher_ds2d_l）は、Whisper 教師（lid/teacher_whisper.py, dev 窓正解率 96〜97%）が
+# 使えることが分かったため実施しなかった。参考として定義のみ残す（runs を空にしている）。
+#   teacher_ds2d_l: features {n_mels: 64}, ds2d stem64, blocks 96..320 x8, stats, head 256, 4 秒窓, 30 エポック（約 47 万 params）
+common: {}
+runs: {}

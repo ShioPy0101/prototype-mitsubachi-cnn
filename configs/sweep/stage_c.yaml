@@ -1,0 +1,24 @@
+# Stage C: 知識蒸留 × 長い入力窓 × Mel 次元 × 幅（Stage A/B の dev 結果から絞り込み）。各 15 エポック。
+common:
+  epochs: 15
+  crop_sec: 4.0
+  aug: {p_freq_warp: 0.8}
+  teacher: "npz:teacher_whisper-base_train.npz"
+  kd_alpha: 0.8
+  kd_temp: 2.0
+  ds1d_s: &s {arch: ds1d, stem: {ch: 64, k: 3, stride: 1}, kernel: 5, pool: stats,
+              blocks: [[64, 2, 1], [64, 1, 2], [96, 2, 1], [96, 1, 2], [128, 1, 4]]}
+runs:
+  c_kd_ds1d_s_4s: {model: *s}
+  c_kd_ds1d_s_6s: {model: *s, crop_sec: 6.0}
+  c_kd_ds1d_s_mel24_4s: {model: *s, features: {n_mels: 24}}
+  c_kd_ds1d_t_4s:
+    model: {arch: ds1d, stem: {ch: 32, k: 3, stride: 1}, kernel: 5, pool: stats,
+            blocks: [[32, 2, 1], [48, 1, 2], [64, 2, 1], [64, 1, 4]]}
+  c_kd_ds1d_xs_4s:
+    model: {arch: ds1d, stem: {ch: 24, k: 3, stride: 2}, kernel: 5, pool: stats,
+            blocks: [[24, 1, 1], [32, 2, 2], [40, 1, 4], [48, 2, 1]]}
+  c_kd_ds1d_m_4s:
+    model: {arch: ds1d, stem: {ch: 96, k: 3, stride: 1}, kernel: 5, pool: stats,
+            blocks: [[96, 2, 1], [96, 1, 2], [128, 2, 1], [128, 1, 2], [128, 1, 4], [160, 1, 8]]}
+  c_nokd_ds1d_s_6s: {model: *s, crop_sec: 6.0, teacher: null}

@@ -1,0 +1,40 @@
+# 予備選別（Stage A）: 構造・受容野・Pooling・特徴量次元・入力長の比較。各 15 エポック。
+# 共通設定は configs/train/base.yaml。ここでは差分のみ。選定は dev のみで行う。
+common:
+  epochs: 15
+  crop_sec: 3.0
+  aug: {p_freq_warp: 0.8}
+runs:
+  # --- 2D DS-CNN（初期候補） ---
+  a_ds2d_nano: {model: nano}
+  a_ds2d_tiny: {model: tiny}
+  a_ds2d_small: {model: small}
+  a_ds2d_dil_stats:
+    model: {arch: ds2d, stem: {ch: 24, k: 3, stride: 2}, kernel: 3, pool: stats,
+            blocks: [[32, 1, 1], [48, 2, 1], [64, 2, 1], [64, 1, 2], [96, [2, 1], 1], [96, 1, 4]]}
+  # --- 1D (時間方向) DS-CNN: Mel 帯域をチャネルとして扱う ---
+  a_ds1d_t:
+    model: {arch: ds1d, stem: {ch: 32, k: 3, stride: 1}, kernel: 5, pool: stats,
+            blocks: [[32, 2, 1], [48, 1, 2], [64, 2, 1], [64, 1, 4]]}
+  a_ds1d_s:
+    model: {arch: ds1d, stem: {ch: 64, k: 3, stride: 1}, kernel: 5, pool: stats,
+            blocks: [[64, 2, 1], [64, 1, 2], [96, 2, 1], [96, 1, 2], [128, 1, 4]]}
+  a_ds1d_m:
+    model: {arch: ds1d, stem: {ch: 96, k: 3, stride: 1}, kernel: 5, pool: stats,
+            blocks: [[96, 2, 1], [96, 1, 2], [128, 2, 1], [128, 1, 2], [128, 1, 4], [160, 1, 8]]}
+  a_ds1d_s_avg:      # Statistics Pooling の効果
+    model: {arch: ds1d, stem: {ch: 64, k: 3, stride: 1}, kernel: 5, pool: avg,
+            blocks: [[64, 2, 1], [64, 1, 2], [96, 2, 1], [96, 1, 2], [128, 1, 4]]}
+  a_ds1d_s_nodil:    # Dilation（受容野）の効果
+    model: {arch: ds1d, stem: {ch: 64, k: 3, stride: 1}, kernel: 5, pool: stats,
+            blocks: [[64, 2, 1], [64, 1, 1], [96, 2, 1], [96, 1, 1], [128, 1, 1]]}
+  a_ds1d_s_deep:     # 深さの効果（チャネルを減らして層を増やす）
+    model: {arch: ds1d, stem: {ch: 48, k: 3, stride: 1}, kernel: 5, pool: stats,
+            blocks: [[48, 2, 1], [48, 1, 2], [64, 2, 1], [64, 1, 2], [80, 1, 4], [80, 1, 8], [96, 1, 1], [96, 1, 2]]}
+  # --- 特徴量次元（a_ds1d_s 構成） ---
+  a_ds1d_s_mel24: {features: {n_mels: 24}, model: a_ds1d_s}
+  a_ds1d_s_mel64: {features: {n_mels: 64}, model: a_ds1d_s}
+  # --- 入力長（a_ds1d_s 構成） ---
+  a_ds1d_s_1s: {crop_sec: 1.0, model: a_ds1d_s}
+  a_ds1d_s_2s: {crop_sec: 2.0, model: a_ds1d_s}
+  a_ds1d_s_4s: {crop_sec: 4.0, model: a_ds1d_s}

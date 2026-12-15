@@ -1,0 +1,82 @@
+{
+ "env": {
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/147.0.0.0 Safari/537.36",
+  "hardwareConcurrency": 16,
+  "crossOriginIsolated": true,
+  "webgpu": {
+   "vendor": "google",
+   "architecture": "swiftshader",
+   "description": "",
+   "fallback": null
+  },
+  "sample_sec": 65.2190625,
+  "chromium": "147.0.7727.15",
+  "flags": [
+   "--enable-blink-features=ForceEagerMeasureMemory",
+   "--enable-precise-memory-info",
+   "--enable-unsafe-webgpu",
+   "--use-webgpu-adapter=swiftshader"
+  ]
+ },
+ "results": [
+  {
+   "model": "f_ds1d_s_mel24_8s",
+   "backend": "ort-webgpu-fp32",
+   "threads": 1,
+   "file": "model.fp32.onnx",
+   "model_bytes": 183602,
+   "fetched_bytes": {
+    "model": 167611,
+    "runtime_wasm": 7201514,
+    "runtime_js": 58091
+   },
+   "init_ms": 1210.019999999553,
+   "fetch_ms": 8.304999999701977,
+   "backend_init_ms": 1201.4549999982119,
+   "warmup_ms": 2284.070000000298,
+   "single_window_ms": 48.91999999806285,
+   "single_detail_median": {
+    "runMs": 48.89000000059605,
+    "downloadMs": 0.004999998956918716
+   },
+   "b8_ms_per_window": 30.59125000005588,
+   "b32_ms_per_window": 30.275156249990687,
+   "feature_ms_per_audio_sec": 0.8939870915762086,
+   "pipeline": {
+    "featureMs": 56.32500000298023,
+    "inferMs": 2236.7449999935925,
+    "segmentMs": 2.980000004172325,
+    "totalMs": 2296.050000000745,
+    "audioSec": 65.2190625,
+    "rtf": 0.03520519786681608,
+    "n_inferences": 124,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0,
+     "switch_penalty": 2,
+     "min_segment_sec": 4,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4,
+     "refine_sec": 0,
+     "vad_rel_db": 35,
+     "vad_abs_db": -55,
+     "vad_percentile": 99
+    }
+   },
+   "pipeline_stream": null,
+   "memory_bytes": {
+    "before": 5369851,
+    "after": 28030486
+   }
+  },
+  {
+   "model": "f_ds1d_s_mel24_8s",
+   "backend": "ort-webgpu-fp16",
+   "error": "Error: failed to call OrtRun(). ERROR_CODE: 1, ERROR_MESSAGE: Non-zero status code returned while running Cast node. Name:'graph_input_cast0' Status Message: shader_helper.cc:471 GenerateSourceCode Program Cast requires f16 but the device does not support it."
+  }
+ ]
+}

@@ -1,0 +1,1045 @@
+{
+ "env": {
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/147.0.0.0 Safari/537.36",
+  "hardwareConcurrency": 16,
+  "crossOriginIsolated": true,
+  "webgpu": null,
+  "sample_sec": 65.2190625,
+  "chromium": "147.0.7727.15",
+  "flags": [
+   "--enable-blink-features=ForceEagerMeasureMemory",
+   "--enable-precise-memory-info"
+  ]
+ },
+ "results": [
+  {
+   "model": "f_ds1d_s_mel24_8s",
+   "backend": "wasmsimd-int8",
+   "threads": 1,
+   "file": "model.lidw",
+   "model_bytes": 52456,
+   "fetched_bytes": {
+    "model": 49557,
+    "runtime_wasm": 1203,
+    "runtime_js": 0
+   },
+   "init_ms": 10.894999999552965,
+   "fetch_ms": 4.944999996572733,
+   "backend_init_ms": 5.735000003129244,
+   "warmup_ms": 9.069999996572733,
+   "single_window_ms": 2.0850000008940697,
+   "single_detail_median": {
+    "wasmMemoryBytes": 1048576
+   },
+   "b8_ms_per_window": 2.060624999925494,
+   "b32_ms_per_window": 2.05406250001397,
+   "feature_ms_per_audio_sec": 0.9167565081007708,
+   "pipeline": {
+    "featureMs": 53.09499999880791,
+    "inferMs": 160.82499999552965,
+    "segmentMs": 3.110000006854534,
+    "totalMs": 217.0300000011921,
+    "audioSec": 65.2190625,
+    "rtf": 0.003327708060832553,
+    "n_inferences": 124,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0,
+     "switch_penalty": 2,
+     "min_segment_sec": 4,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4,
+     "refine_sec": 0,
+     "vad_rel_db": 35,
+     "vad_abs_db": -55,
+     "vad_percentile": 99
+    }
+   },
+   "pipeline_stream": {
+    "featureMs": 54.45000000298023,
+    "inferMs": 24.839999996125698,
+    "segmentMs": 1.680000003427267,
+    "totalMs": 80.9700000025332,
+    "audioSec": 65.2190625,
+    "rtf": 0.001241508186391566,
+    "n_inferences": 253
+   },
+   "memory_bytes": {
+    "before": 5361620,
+    "after": 13288668
+   }
+  },
+  {
+   "model": "f_ds1d_s_mel24_8s",
+   "backend": "wasm-int8",
+   "threads": 1,
+   "file": "model.lidw",
+   "model_bytes": 52456,
+   "fetched_bytes": {
+    "model": 49557,
+    "runtime_wasm": 789,
+    "runtime_js": 0
+   },
+   "init_ms": 11.28999999910593,
+   "fetch_ms": 5.024999998509884,
+   "backend_init_ms": 5.990000002086163,
+   "warmup_ms": 32.11999999731779,
+   "single_window_ms": 21.425000000745058,
+   "single_detail_median": {
+    "wasmMemoryBytes": 1048576
+   },
+   "b8_ms_per_window": 21.359375,
+   "b32_ms_per_window": 20.816718750051223,
+   "feature_ms_per_audio_sec": 0.8611745990538567,
+   "pipeline": {
+    "featureMs": 55.10999999940395,
+    "inferMs": 1298.425000000745,
+    "segmentMs": 3.2450000010430813,
+    "totalMs": 1356.780000001192,
+    "audioSec": 65.2190625,
+    "rtf": 0.02080342691220365,
+    "n_inferences": 124,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0,
+     "switch_penalty": 2,
+     "min_segment_sec": 4,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4,
+     "refine_sec": 0,
+     "vad_rel_db": 35,
+     "vad_abs_db": -55,
+     "vad_percentile": 99
+    }
+   },
+   "pipeline_stream": {
+    "featureMs": 52.774999998509884,
+    "inferMs": 190.6850000023842,
+    "segmentMs": 3.3599999994039536,
+    "totalMs": 246.82000000029802,
+    "audioSec": 65.2190625,
+    "rtf": 0.003784476356131277,
+    "n_inferences": 253
+   },
+   "memory_bytes": {
+    "before": 5366516,
+    "after": 13290192
+   }
+  },
+  {
+   "model": "f_ds1d_s_mel24_8s",
+   "backend": "lidw-int8",
+   "threads": 1,
+   "file": "model.lidw",
+   "model_bytes": 52456,
+   "fetched_bytes": {
+    "model": 49557,
+    "runtime_wasm": 0,
+    "runtime_js": 0
+   },
+   "init_ms": 6.614999998360872,
+   "fetch_ms": 4.46000000089407,
+   "backend_init_ms": 1.9200000017881393,
+   "warmup_ms": 63.49499999731779,
+   "single_window_ms": 20.66000000014901,
+   "single_detail_median": null,
+   "b8_ms_per_window": 20.84000000031665,
+   "b32_ms_per_window": 21.032968749990687,
+   "feature_ms_per_audio_sec": 0.8168624012114537,
+   "pipeline": {
+    "featureMs": 56.275000002235174,
+    "inferMs": 1346.9500000029802,
+    "segmentMs": 3.8599999956786633,
+    "totalMs": 1407.085000000894,
+    "audioSec": 65.2190625,
+    "rtf": 0.02157475048036598,
+    "n_inferences": 124,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0,
+     "switch_penalty": 2,
+     "min_segment_sec": 4,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4,
+     "refine_sec": 0,
+     "vad_rel_db": 35,
+     "vad_abs_db": -55,
+     "vad_percentile": 99
+    }
+   },
+   "pipeline_stream": {
+    "featureMs": 77.87999999895692,
+    "inferMs": 185.63499999418855,
+    "segmentMs": 1.290000006556511,
+    "totalMs": 264.804999999702,
+    "audioSec": 65.2190625,
+    "rtf": 0.0040602392896969645,
+    "n_inferences": 253
+   },
+   "memory_bytes": {
+    "before": 5366516,
+    "after": 9110236
+   }
+  },
+  {
+   "model": "f_ds1d_s_mel24_8s",
+   "backend": "ort-wasm-int8",
+   "threads": 1,
+   "file": "model.int8.onnx",
+   "model_bytes": 83096,
+   "fetched_bytes": {
+    "model": 55952,
+    "runtime_wasm": 3861072,
+    "runtime_js": 33401
+   },
+   "init_ms": 544.3449999988079,
+   "fetch_ms": 5.219999998807907,
+   "backend_init_ms": 538.8600000031292,
+   "warmup_ms": 15.060000002384186,
+   "single_window_ms": 2.5350000001490116,
+   "single_detail_median": {
+    "runMs": 2.519999999552965,
+    "downloadMs": 0
+   },
+   "b8_ms_per_window": 2.212500000372529,
+   "b32_ms_per_window": 2.219687500037253,
+   "feature_ms_per_audio_sec": 0.8302787240848468,
+   "pipeline": {
+    "featureMs": 52.70999999716878,
+    "inferMs": 135.58000000566244,
+    "segmentMs": 3.0349999964237213,
+    "totalMs": 191.32499999925494,
+    "audioSec": 65.2190625,
+    "rtf": 0.0029335748271336302,
+    "n_inferences": 124,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0,
+     "switch_penalty": 2,
+     "min_segment_sec": 4,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4,
+     "refine_sec": 0,
+     "vad_rel_db": 35,
+     "vad_abs_db": -55,
+     "vad_percentile": 99
+    }
+   },
+   "pipeline_stream": null,
+   "memory_bytes": {
+    "before": 5366520,
+    "after": 35043340
+   }
+  },
+  {
+   "model": "f_ds1d_s_mel24_8s",
+   "backend": "ort-wasm-fp32",
+   "threads": 1,
+   "file": "model.fp32.onnx",
+   "model_bytes": 183602,
+   "fetched_bytes": {
+    "model": 167611,
+    "runtime_wasm": 3861072,
+    "runtime_js": 33401
+   },
+   "init_ms": 508.089999999851,
+   "fetch_ms": 8.070000000298023,
+   "backend_init_ms": 499.7450000010431,
+   "warmup_ms": 11.885000001639128,
+   "single_window_ms": 1.2599999979138374,
+   "single_detail_median": {
+    "runMs": 1.25,
+    "downloadMs": 0
+   },
+   "b8_ms_per_window": 1.0993750002235174,
+   "b32_ms_per_window": 1.1203125000465661,
+   "feature_ms_per_audio_sec": 0.8387885060171151,
+   "pipeline": {
+    "featureMs": 51.30000000074506,
+    "inferMs": 72.16499999910593,
+    "segmentMs": 3.030000001192093,
+    "totalMs": 126.49500000104308,
+    "audioSec": 65.2190625,
+    "rtf": 0.0019395402992958242,
+    "n_inferences": 124,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0,
+     "switch_penalty": 2,
+     "min_segment_sec": 4,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4,
+     "refine_sec": 0,
+     "vad_rel_db": 35,
+     "vad_abs_db": -55,
+     "vad_percentile": 99
+    }
+   },
+   "pipeline_stream": null,
+   "memory_bytes": {
+    "before": 5366584,
+    "after": 37435164
+   }
+  },
+  {
+   "model": "f_ds1d_s_mel24_8s",
+   "backend": "ort-wasm-fp32-4",
+   "threads": 4,
+   "file": "model.fp32.onnx",
+   "model_bytes": 183602,
+   "fetched_bytes": {
+    "model": 167611,
+    "runtime_wasm": 3861072,
+    "runtime_js": 61070
+   },
+   "init_ms": 522.9500000029802,
+   "fetch_ms": 7.125,
+   "backend_init_ms": 515.5849999971688,
+   "warmup_ms": 14.949999999254942,
+   "single_window_ms": 1.0650000013411045,
+   "single_detail_median": {
+    "runMs": 1.0549999997019768,
+    "downloadMs": 0
+   },
+   "b8_ms_per_window": 0.32187499990686774,
+   "b32_ms_per_window": 0.3379687499254942,
+   "feature_ms_per_audio_sec": 0.8466083056598825,
+   "pipeline": {
+    "featureMs": 54.76500000059605,
+    "inferMs": 23.99500000104308,
+    "segmentMs": 3.369999997317791,
+    "totalMs": 82.12999999895692,
+    "audioSec": 65.2190625,
+    "rtf": 0.0012592943972317434,
+    "n_inferences": 124,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0,
+     "switch_penalty": 2,
+     "min_segment_sec": 4,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4,
+     "refine_sec": 0,
+     "vad_rel_db": 35,
+     "vad_abs_db": -55,
+     "vad_percentile": 99
+    }
+   },
+   "pipeline_stream": null,
+   "memory_bytes": {
+    "before": 5366522,
+    "after": 38109430
+   }
+  },
+  {
+   "model": "f_ds1d_t_8s",
+   "backend": "wasmsimd-int8",
+   "threads": 1,
+   "file": "model.lidw",
+   "model_bytes": 19788,
+   "fetched_bytes": {
+    "model": 18409,
+    "runtime_wasm": 1203,
+    "runtime_js": 0
+   },
+   "init_ms": 9.484999999403954,
+   "fetch_ms": 4.475000001490116,
+   "backend_init_ms": 4.7650000005960464,
+   "warmup_ms": 4.814999997615814,
+   "single_window_ms": 1.0099999979138374,
+   "single_detail_median": {
+    "wasmMemoryBytes": 524288
+   },
+   "b8_ms_per_window": 0.9693750003352761,
+   "b32_ms_per_window": 0.9840625000651926,
+   "feature_ms_per_audio_sec": 0.9086300497134426,
+   "pipeline": {
+    "featureMs": 57.26000000163913,
+    "inferMs": 71.22499999776483,
+    "segmentMs": 4.610000003129244,
+    "totalMs": 133.0950000025332,
+    "audioSec": 65.2190625,
+    "rtf": 0.002040737706135122,
+    "n_inferences": 124,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0,
+     "switch_penalty": 2,
+     "min_segment_sec": 4,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4,
+     "refine_sec": 0,
+     "vad_rel_db": 35,
+     "vad_abs_db": -55,
+     "vad_percentile": 99
+    }
+   },
+   "pipeline_stream": {
+    "featureMs": 57.50499999895692,
+    "inferMs": 16.810000002384186,
+    "segmentMs": 1.1349999979138374,
+    "totalMs": 75.44999999925494,
+    "audioSec": 65.2190625,
+    "rtf": 0.001156870355185724,
+    "n_inferences": 257
+   },
+   "memory_bytes": {
+    "before": 5366734,
+    "after": 13630134
+   }
+  },
+  {
+   "model": "f_ds1d_t_8s",
+   "backend": "wasm-int8",
+   "threads": 1,
+   "file": "model.lidw",
+   "model_bytes": 19788,
+   "fetched_bytes": {
+    "model": 18409,
+    "runtime_wasm": 789,
+    "runtime_js": 0
+   },
+   "init_ms": 9.320000000298023,
+   "fetch_ms": 4.209999997168779,
+   "backend_init_ms": 4.830000001937151,
+   "warmup_ms": 17.905000001192093,
+   "single_window_ms": 9.419999998062849,
+   "single_detail_median": {
+    "wasmMemoryBytes": 524288
+   },
+   "b8_ms_per_window": 9.290000000037253,
+   "b32_ms_per_window": 9.383906250004657,
+   "feature_ms_per_audio_sec": 0.9692718290737617,
+   "pipeline": {
+    "featureMs": 57.57500000298023,
+    "inferMs": 580.0599999986589,
+    "segmentMs": 4.5,
+    "totalMs": 642.1350000016391,
+    "audioSec": 65.2190625,
+    "rtf": 0.009845817700946545,
+    "n_inferences": 124,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0,
+     "switch_penalty": 2,
+     "min_segment_sec": 4,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4,
+     "refine_sec": 0,
+     "vad_rel_db": 35,
+     "vad_abs_db": -55,
+     "vad_percentile": 99
+    }
+   },
+   "pipeline_stream": {
+    "featureMs": 55.80499999970198,
+    "inferMs": 87.47499999776483,
+    "segmentMs": 2.0950000025331974,
+    "totalMs": 145.375,
+    "audioSec": 65.2190625,
+    "rtf": 0.002229026214536586,
+    "n_inferences": 257
+   },
+   "memory_bytes": {
+    "before": 5366730,
+    "after": 13198658
+   }
+  },
+  {
+   "model": "f_ds1d_t_8s",
+   "backend": "lidw-int8",
+   "threads": 1,
+   "file": "model.lidw",
+   "model_bytes": 19788,
+   "fetched_bytes": {
+    "model": 18409,
+    "runtime_wasm": 0,
+    "runtime_js": 0
+   },
+   "init_ms": 5.545000001788139,
+   "fetch_ms": 4,
+   "backend_init_ms": 1.255000002682209,
+   "warmup_ms": 48.375,
+   "single_window_ms": 9.864999998360872,
+   "single_detail_median": null,
+   "b8_ms_per_window": 10.018749999813735,
+   "b32_ms_per_window": 9.864687499939464,
+   "feature_ms_per_audio_sec": 0.8723676455722276,
+   "pipeline": {
+    "featureMs": 55.39000000059605,
+    "inferMs": 627.054999999702,
+    "segmentMs": 4.3150000013411045,
+    "totalMs": 686.7600000016391,
+    "audioSec": 65.2190625,
+    "rtf": 0.01053005016748959,
+    "n_inferences": 124,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0,
+     "switch_penalty": 2,
+     "min_segment_sec": 4,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4,
+     "refine_sec": 0,
+     "vad_rel_db": 35,
+     "vad_abs_db": -55,
+     "vad_percentile": 99
+    }
+   },
+   "pipeline_stream": {
+    "featureMs": 54.32499999925494,
+    "inferMs": 91.4349999986589,
+    "segmentMs": 1.1700000017881393,
+    "totalMs": 146.92999999970198,
+    "audioSec": 65.2190625,
+    "rtf": 0.0022528689368955888,
+    "n_inferences": 257
+   },
+   "memory_bytes": {
+    "before": 5366730,
+    "after": 11089526
+   }
+  },
+  {
+   "model": "f_ds1d_t_8s",
+   "backend": "ort-wasm-int8",
+   "threads": 1,
+   "file": "model.int8.onnx",
+   "model_bytes": 43160,
+   "fetched_bytes": {
+    "model": 23201,
+    "runtime_wasm": 3861072,
+    "runtime_js": 33401
+   },
+   "init_ms": 543.9899999983609,
+   "fetch_ms": 4.570000000298023,
+   "backend_init_ms": 539.1699999980628,
+   "warmup_ms": 14.339999999850988,
+   "single_window_ms": 1.380000002682209,
+   "single_detail_median": {
+    "runMs": 1.3700000010430813,
+    "downloadMs": 0
+   },
+   "b8_ms_per_window": 1.1149999997578561,
+   "b32_ms_per_window": 1.0582812500651926,
+   "feature_ms_per_audio_sec": 0.8563447228559918,
+   "pipeline": {
+    "featureMs": 54.17999999970198,
+    "inferMs": 67.01500000432134,
+    "segmentMs": 3.7799999974668026,
+    "totalMs": 124.97500000149012,
+    "audioSec": 65.2190625,
+    "rtf": 0.0019162342298540416,
+    "n_inferences": 124,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0,
+     "switch_penalty": 2,
+     "min_segment_sec": 4,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4,
+     "refine_sec": 0,
+     "vad_rel_db": 35,
+     "vad_abs_db": -55,
+     "vad_percentile": 99
+    }
+   },
+   "pipeline_stream": null,
+   "memory_bytes": {
+    "before": 5366890,
+    "after": 33101934
+   }
+  },
+  {
+   "model": "f_ds1d_t_8s",
+   "backend": "ort-wasm-fp32",
+   "threads": 1,
+   "file": "model.fp32.onnx",
+   "model_bytes": 66680,
+   "fetched_bytes": {
+    "model": 59369,
+    "runtime_wasm": 3861072,
+    "runtime_js": 33401
+   },
+   "init_ms": 506.88499999791384,
+   "fetch_ms": 4.605000000447035,
+   "backend_init_ms": 502.054999999702,
+   "warmup_ms": 13.019999999552965,
+   "single_window_ms": 0.7600000016391277,
+   "single_detail_median": {
+    "runMs": 0.7549999989569187,
+    "downloadMs": 0
+   },
+   "b8_ms_per_window": 0.5668750000186265,
+   "b32_ms_per_window": 0.5426562500651926,
+   "feature_ms_per_audio_sec": 0.8150991130875119,
+   "pipeline": {
+    "featureMs": 58.84499999880791,
+    "inferMs": 35.25499999895692,
+    "segmentMs": 3.850000001490116,
+    "totalMs": 97.94999999925494,
+    "audioSec": 65.2190625,
+    "rtf": 0.0015018615147872592,
+    "n_inferences": 124,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0,
+     "switch_penalty": 2,
+     "min_segment_sec": 4,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4,
+     "refine_sec": 0,
+     "vad_rel_db": 35,
+     "vad_abs_db": -55,
+     "vad_percentile": 99
+    }
+   },
+   "pipeline_stream": null,
+   "memory_bytes": {
+    "before": 5366798,
+    "after": 37133294
+   }
+  },
+  {
+   "model": "f_ds1d_t_8s",
+   "backend": "ort-wasm-fp32-4",
+   "threads": 4,
+   "file": "model.fp32.onnx",
+   "model_bytes": 66680,
+   "fetched_bytes": {
+    "model": 59369,
+    "runtime_wasm": 3861072,
+    "runtime_js": 61070
+   },
+   "init_ms": 490.1200000010431,
+   "fetch_ms": 4.084999997168779,
+   "backend_init_ms": 485.79500000178814,
+   "warmup_ms": 12.785000000149012,
+   "single_window_ms": 0.619999997317791,
+   "single_detail_median": {
+    "runMs": 0.6149999983608723,
+    "downloadMs": 0
+   },
+   "b8_ms_per_window": 0.18312499998137355,
+   "b32_ms_per_window": 0.27328124991618097,
+   "feature_ms_per_audio_sec": 0.8477582761804637,
+   "pipeline": {
+    "featureMs": 64.53999999910593,
+    "inferMs": 12.770000003278255,
+    "segmentMs": 4.37499999627471,
+    "totalMs": 81.6849999986589,
+    "audioSec": 65.2190625,
+    "rtf": 0.001252471238737277,
+    "n_inferences": 124,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0,
+     "switch_penalty": 2,
+     "min_segment_sec": 4,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4,
+     "refine_sec": 0,
+     "vad_rel_db": 35,
+     "vad_abs_db": -55,
+     "vad_percentile": 99
+    }
+   },
+   "pipeline_stream": null,
+   "memory_bytes": {
+    "before": 5364660,
+    "after": 37149920
+   }
+  },
+  {
+   "model": "f_ds1d_s_8s",
+   "backend": "wasmsimd-int8",
+   "threads": 1,
+   "file": "model.lidw",
+   "model_bytes": 55528,
+   "fetched_bytes": {
+    "model": 52439,
+    "runtime_wasm": 1203,
+    "runtime_js": 0
+   },
+   "init_ms": 10.094999998807907,
+   "fetch_ms": 4.470000002533197,
+   "backend_init_ms": 5.399999998509884,
+   "warmup_ms": 7.019999999552965,
+   "single_window_ms": 2.400000002235174,
+   "single_detail_median": {
+    "wasmMemoryBytes": 1048576
+   },
+   "b8_ms_per_window": 2.3162499996833503,
+   "b32_ms_per_window": 2.3668749999487773,
+   "feature_ms_per_audio_sec": 0.9226596901330767,
+   "pipeline": {
+    "featureMs": 56.44500000029802,
+    "inferMs": 180.63500000163913,
+    "segmentMs": 4.570000000298023,
+    "totalMs": 241.65000000223517,
+    "audioSec": 65.2190625,
+    "rtf": 0.0037052050541547597,
+    "n_inferences": 124,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0,
+     "switch_penalty": 2,
+     "min_segment_sec": 4,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4,
+     "refine_sec": 0,
+     "vad_rel_db": 35,
+     "vad_abs_db": -55,
+     "vad_percentile": 99
+    }
+   },
+   "pipeline_stream": {
+    "featureMs": 56.01500000059605,
+    "inferMs": 28.075000002980232,
+    "segmentMs": 1.1799999959766865,
+    "totalMs": 85.26999999955297,
+    "audioSec": 65.2190625,
+    "rtf": 0.0013074398301808304,
+    "n_inferences": 244
+   },
+   "memory_bytes": {
+    "before": 5366826,
+    "after": 15424106
+   }
+  },
+  {
+   "model": "f_ds1d_s_8s",
+   "backend": "wasm-int8",
+   "threads": 1,
+   "file": "model.lidw",
+   "model_bytes": 55528,
+   "fetched_bytes": {
+    "model": 52439,
+    "runtime_wasm": 789,
+    "runtime_js": 0
+   },
+   "init_ms": 10.91499999910593,
+   "fetch_ms": 4.625,
+   "backend_init_ms": 6.044999998062849,
+   "warmup_ms": 40.36499999836087,
+   "single_window_ms": 24.41499999910593,
+   "single_detail_median": {
+    "wasmMemoryBytes": 1048576
+   },
+   "b8_ms_per_window": 23.976250000298023,
+   "b32_ms_per_window": 24.473750000004657,
+   "feature_ms_per_audio_sec": 0.877734174687313,
+   "pipeline": {
+    "featureMs": 56.76500000059605,
+    "inferMs": 1528.6349999941885,
+    "segmentMs": 4.640000008046627,
+    "totalMs": 1590.0400000028312,
+    "audioSec": 65.2190625,
+    "rtf": 0.024379988596168967,
+    "n_inferences": 124,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0,
+     "switch_penalty": 2,
+     "min_segment_sec": 4,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4,
+     "refine_sec": 0,
+     "vad_rel_db": 35,
+     "vad_abs_db": -55,
+     "vad_percentile": 99
+    }
+   },
+   "pipeline_stream": {
+    "featureMs": 63,
+    "inferMs": 223.73500000312924,
+    "segmentMs": 1.7199999950826168,
+    "totalMs": 288.45499999821186,
+    "audioSec": 65.2190625,
+    "rtf": 0.004422863330766397,
+    "n_inferences": 244
+   },
+   "memory_bytes": {
+    "before": 5366894,
+    "after": 15437854
+   }
+  },
+  {
+   "model": "f_ds1d_s_8s",
+   "backend": "lidw-int8",
+   "threads": 1,
+   "file": "model.lidw",
+   "model_bytes": 55528,
+   "fetched_bytes": {
+    "model": 52439,
+    "runtime_wasm": 0,
+    "runtime_js": 0
+   },
+   "init_ms": 6.105000000447035,
+   "fetch_ms": 4.279999997466803,
+   "backend_init_ms": 1.6150000020861626,
+   "warmup_ms": 71.14999999850988,
+   "single_window_ms": 24.884999997913837,
+   "single_detail_median": null,
+   "b8_ms_per_window": 24.9375,
+   "b32_ms_per_window": 24.891406249953434,
+   "feature_ms_per_audio_sec": 0.8676144340605029,
+   "pipeline": {
+    "featureMs": 55.69999999925494,
+    "inferMs": 1595.5099999979138,
+    "segmentMs": 3.8900000043213367,
+    "totalMs": 1655.1000000014901,
+    "audioSec": 65.2190625,
+    "rtf": 0.025377549700311777,
+    "n_inferences": 124,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0,
+     "switch_penalty": 2,
+     "min_segment_sec": 4,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4,
+     "refine_sec": 0,
+     "vad_rel_db": 35,
+     "vad_abs_db": -55,
+     "vad_percentile": 99
+    }
+   },
+   "pipeline_stream": {
+    "featureMs": 62.07000000029802,
+    "inferMs": 219.45499999821186,
+    "segmentMs": 1.905000001192093,
+    "totalMs": 283.429999999702,
+    "audioSec": 65.2190625,
+    "rtf": 0.004345815305144902,
+    "n_inferences": 244
+   },
+   "memory_bytes": {
+    "before": 5366886,
+    "after": 11219914
+   }
+  },
+  {
+   "model": "f_ds1d_s_8s",
+   "backend": "ort-wasm-int8",
+   "threads": 1,
+   "file": "model.int8.onnx",
+   "model_bytes": 86167,
+   "fetched_bytes": {
+    "model": 59052,
+    "runtime_wasm": 3861072,
+    "runtime_js": 33401
+   },
+   "init_ms": 526.4699999988079,
+   "fetch_ms": 4.399999998509884,
+   "backend_init_ms": 521.8249999992549,
+   "warmup_ms": 14.644999999552965,
+   "single_window_ms": 2.580000001937151,
+   "single_detail_median": {
+    "runMs": 2.574999999254942,
+    "downloadMs": 0
+   },
+   "b8_ms_per_window": 2.2437499999068677,
+   "b32_ms_per_window": 2.2184374999487773,
+   "feature_ms_per_audio_sec": 0.8492149055027253,
+   "pipeline": {
+    "featureMs": 55.04499999806285,
+    "inferMs": 140.42000000551343,
+    "segmentMs": 4.259999994188547,
+    "totalMs": 199.72499999776483,
+    "audioSec": 65.2190625,
+    "rtf": 0.0030623715266953557,
+    "n_inferences": 124,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0,
+     "switch_penalty": 2,
+     "min_segment_sec": 4,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4,
+     "refine_sec": 0,
+     "vad_rel_db": 35,
+     "vad_abs_db": -55,
+     "vad_percentile": 99
+    }
+   },
+   "pipeline_stream": null,
+   "memory_bytes": {
+    "before": 5366742,
+    "after": 37165262
+   }
+  },
+  {
+   "model": "f_ds1d_s_8s",
+   "backend": "ort-wasm-fp32",
+   "threads": 1,
+   "file": "model.fp32.onnx",
+   "model_bytes": 195890,
+   "fetched_bytes": {
+    "model": 179094,
+    "runtime_wasm": 3861072,
+    "runtime_js": 33401
+   },
+   "init_ms": 509.6549999974668,
+   "fetch_ms": 7.8599999994039536,
+   "backend_init_ms": 501.535000000149,
+   "warmup_ms": 11.739999998360872,
+   "single_window_ms": 1.4399999976158142,
+   "single_detail_median": {
+    "runMs": 1.4299999997019768,
+    "downloadMs": 0
+   },
+   "b8_ms_per_window": 1.2706249998882413,
+   "b32_ms_per_window": 1.3118749998975545,
+   "feature_ms_per_audio_sec": 0.8575713581198329,
+   "pipeline": {
+    "featureMs": 57,
+    "inferMs": 84.53499999642372,
+    "segmentMs": 4.680000003427267,
+    "totalMs": 146.214999999851,
+    "audioSec": 65.2190625,
+    "rtf": 0.0022419058844927583,
+    "n_inferences": 124,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0,
+     "switch_penalty": 2,
+     "min_segment_sec": 4,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4,
+     "refine_sec": 0,
+     "vad_rel_db": 35,
+     "vad_abs_db": -55,
+     "vad_percentile": 99
+    }
+   },
+   "pipeline_stream": null,
+   "memory_bytes": {
+    "before": 5366918,
+    "after": 38382754
+   }
+  },
+  {
+   "model": "f_ds1d_s_8s",
+   "backend": "ort-wasm-fp32-4",
+   "threads": 4,
+   "file": "model.fp32.onnx",
+   "model_bytes": 195890,
+   "fetched_bytes": {
+    "model": 179094,
+    "runtime_wasm": 3861072,
+    "runtime_js": 61070
+   },
+   "init_ms": 517.195000000298,
+   "fetch_ms": 8.939999997615814,
+   "backend_init_ms": 507.96000000089407,
+   "warmup_ms": 15.519999999552965,
+   "single_window_ms": 1.030000001192093,
+   "single_detail_median": {
+    "runMs": 1.0249999985098839,
+    "downloadMs": 0
+   },
+   "b8_ms_per_window": 0.39500000001862645,
+   "b32_ms_per_window": 0.3915625000372529,
+   "feature_ms_per_audio_sec": 0.8968236855917111,
+   "pipeline": {
+    "featureMs": 62.98499999940395,
+    "inferMs": 23.70999999716878,
+    "segmentMs": 4.350000001490116,
+    "totalMs": 91.04499999806285,
+    "audioSec": 65.2190625,
+    "rtf": 0.0013959875611223764,
+    "n_inferences": 124,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0,
+     "switch_penalty": 2,
+     "min_segment_sec": 4,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4,
+     "refine_sec": 0,
+     "vad_rel_db": 35,
+     "vad_abs_db": -55,
+     "vad_percentile": 99
+    }
+   },
+   "pipeline_stream": null,
+   "memory_bytes": {
+    "before": 5366856,
+    "after": 44161324
+   }
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "fixed": {
+  "switch_penalty": 2.0,
+  "min_segment_sec": 4.0,
+  "conf_threshold": 0.0,
+  "min_speech_ratio": 0.2
+ },
+ "overlap": {
+  "switch_penalty": 2.0,
+  "min_segment_sec": 4.0,
+  "conf_threshold": 0.0,
+  "min_speech_ratio": 0.2,
+  "hop_sec": 0.5
+ },
+ "twostage": {
+  "switch_penalty": 4.0,
+  "min_segment_sec": 2.0,
+  "conf_threshold": 0.0,
+  "min_speech_ratio": 0.2
+ },
+ "stream": {
+  "switch_penalty": 2.0,
+  "min_segment_sec": 4.0,
+  "conf_threshold": 0.0,
+  "min_speech_ratio": 0.2,
+  "hop_sec": 0.24,
+  "refine_sec": 0.0
+ }
+}

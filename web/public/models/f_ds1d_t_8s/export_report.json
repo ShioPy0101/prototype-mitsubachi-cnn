@@ -1,0 +1,125 @@
+{
+ "run": "f_ds1d_t_8s",
+ "model_cfg": {
+  "arch": "ds1d",
+  "stem": {
+   "ch": 32,
+   "k": 3,
+   "stride": 1
+  },
+  "kernel": 5,
+  "pool": "stats",
+  "blocks": [
+   [
+    32,
+    2,
+    1
+   ],
+   [
+    48,
+    1,
+    2
+   ],
+   [
+    64,
+    2,
+    1
+   ],
+   [
+    64,
+    1,
+    4
+   ]
+  ],
+  "cmn": true,
+  "dropout": 0.2,
+  "head_hidden": 0
+ },
+ "crop_sec": 8.0,
+ "frames": 798,
+ "n_mels": 40,
+ "params": 15509,
+ "macs": 5759680,
+ "peak_activation_bytes": 229824,
+ "receptive_field_frames": 95,
+ "formats": {
+  "pytorch_fp32": {
+   "dev": {
+    "accuracy": 0.7909,
+    "macro_f1": 0.7861
+   }
+  },
+  "onnx_fp32": {
+   "bytes": 66680,
+   "gzip_bytes": 59496,
+   "dev": {
+    "accuracy": 0.7909,
+    "macro_f1": 0.7861
+   },
+   "agreement_with_pytorch": 1.0,
+   "max_abs_logit_diff": 5e-05,
+   "ort_python_cpu_1thread": {
+    "init_ms": 2.47,
+    "infer_ms": 0.4303
+   }
+  },
+  "onnx_fp16": {
+   "bytes": 37709,
+   "gzip_bytes": 31184,
+   "dev": {
+    "accuracy": 0.7903,
+    "macro_f1": 0.7852
+   },
+   "agreement_with_pytorch": 0.9987,
+   "max_abs_logit_diff": 0.02584,
+   "ort_python_cpu_1thread": {
+    "init_ms": 5.66,
+    "infer_ms": 0.3847
+   }
+  },
+  "onnx_int8": {
+   "bytes": 43160,
+   "gzip_bytes": 23054,
+   "dev": {
+    "accuracy": 0.7878,
+    "macro_f1": 0.7832
+   },
+   "agreement_with_pytorch": 0.9739,
+   "max_abs_logit_diff": 1.03479,
+   "ort_python_cpu_1thread": {
+    "init_ms": 8.14,
+    "infer_ms": 0.2282
+   }
+  },
+  "lidw_int8": {
+   "bytes": 19788,
+   "gzip_bytes": 18416,
+   "dev": {
+    "accuracy": 0.7846,
+    "macro_f1": 0.7787
+   },
+   "agreement_with_pytorch": 0.9881,
+   "max_abs_logit_diff": 0.24259
+  },
+  "lidw_fp16": {
+   "bytes": 33196,
+   "gzip_bytes": 30554,
+   "dev": {
+    "accuracy": 0.7903,
+    "macro_f1": 0.7852
+   },
+   "agreement_with_pytorch": 0.9984,
+   "max_abs_logit_diff": 0.02408
+  },
+  "lidw_fp32": {
+   "bytes": 63376,
+   "gzip_bytes": 58434,
+   "dev": {
+    "accuracy": 0.7909,
+    "macro_f1": 0.7861
+   },
+   "agreement_with_pytorch": 1.0,
+   "max_abs_logit_diff": 1e-05
+  }
+ }
+}

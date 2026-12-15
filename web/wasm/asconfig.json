@@ -1,0 +1,7 @@
+{
+  "options": { "runtime": "stub", "optimizeLevel": 3, "shrinkLevel": 0, "noAssert": true, "use": ["abort="], "initialMemory": 4 },
+  "targets": {
+    "simd": { "outFile": "../public/kernel/lid-kernel.simd.wasm", "enable": ["simd"] },
+    "scalar": { "outFile": "../public/kernel/lid-kernel.wasm", "disable": ["simd"] }
+  }
+}

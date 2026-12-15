@@ -1,0 +1,96 @@
+[
+ {
+  "name": "f_ds1d_s_mel24_8s",
+  "label": "f_ds1d_s_mel24_8s（44,549 params, 13.0M MACs, 8秒窓, 51 KB）",
+  "recommended": {
+   "stream": {
+    "win_sec": 3.0,
+    "switch_penalty": 2.0,
+    "min_segment_sec": 4.0,
+    "conf_threshold": 0.5,
+    "min_speech_ratio": 0.2,
+    "hop_sec": 0.24
+   },
+   "overlap": {
+    "win_sec": 4.0,
+    "switch_penalty": 2.0,
+    "min_segment_sec": 4.0,
+    "conf_threshold": 0.0,
+    "min_speech_ratio": 0.2,
+    "hop_sec": 0.5
+   },
+   "fixed": {
+    "win_sec": 4.0,
+    "switch_penalty": 1.0,
+    "min_segment_sec": 4.0,
+    "conf_threshold": 0.0,
+    "min_speech_ratio": 0.2
+   },
+   "twostage": {
+    "win_sec": 4.0,
+    "switch_penalty": 2.0,
+    "min_segment_sec": 4.0,
+    "conf_threshold": 0.0,
+    "min_speech_ratio": 0.2
+   }
+  }
+ },
+ {
+  "name": "f_ds1d_t_8s",
+  "label": "f_ds1d_t_8s（15,509 params, 5.8M MACs, 8秒窓, 19 KB）",
+  "recommended": {
+   "stream": {
+    "win_sec": 4.0,
+    "switch_penalty": 2.0,
+    "min_segment_sec": 4.0,
+    "conf_threshold": 0.0,
+    "min_speech_ratio": 0.2,
+    "hop_sec": 0.24
+   },
+   "overlap": {
+    "win_sec": 4.0,
+    "switch_penalty": 2.0,
+    "min_segment_sec": 4.0,
+    "conf_threshold": 0.0,
+    "min_speech_ratio": 0.2,
+    "hop_sec": 0.5
+   }
+  }
+ },
+ {
+  "name": "f_ds1d_s_8s",
+  "label": "f_ds1d_s_8s（47,621 params, 15.4M MACs, 8秒窓, 54 KB）",
+  "recommended": {
+   "fixed": {
+    "win_sec": 4.0,
+    "switch_penalty": 2.0,
+    "min_segment_sec": 4.0,
+    "conf_threshold": 0.0,
+    "min_speech_ratio": 0.2
+   },
+   "overlap": {
+    "win_sec": 4.0,
+    "switch_penalty": 2.0,
+    "min_segment_sec": 4.0,
+    "conf_threshold": 0.0,
+    "min_speech_ratio": 0.2,
+    "hop_sec": 0.5
+   },
+   "stream": {
+    "win_sec": 2.0,
+    "switch_penalty": 4.0,
+    "min_segment_sec": 4.0,
+    "conf_threshold": 0.0,
+    "min_speech_ratio": 0.2,
+    "hop_sec": 0.24
+   },
+   "twostage": {
+    "win_sec": 4.0,
+    "switch_penalty": 2.0,
+    "min_segment_sec": 4.0,
+    "conf_threshold": 0.0,
+    "min_speech_ratio": 0.2
+   }
+  }
+ }
+]

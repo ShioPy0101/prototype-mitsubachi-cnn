@@ -1,0 +1,517 @@
+{
+ "model": "f_ds1d_s_mel24_8s",
+ "format": "int8",
+ "split": "test",
+ "methods": {
+  "fixed_raw": {
+   "clean": {
+    "n_files": 200,
+    "n_gt": 596,
+    "n_pred": 513,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.0409,
+      "recall": 0.0352,
+      "f1": 0.0379
+     },
+     "0.5s": {
+      "precision": 0.0741,
+      "recall": 0.0638,
+      "f1": 0.0685
+     },
+     "1s": {
+      "precision": 0.1442,
+      "recall": 0.1242,
+      "f1": 0.1335
+     },
+     "2s": {
+      "precision": 0.2827,
+      "recall": 0.2433,
+      "f1": 0.2615
+     }
+    },
+    "mae_sec": 0.481,
+    "over_splits": 439,
+    "misses": 522,
+    "insertion_splits": 9,
+    "frame_label_accuracy": 0.5762,
+    "inferences_per_audio_sec": 0.084,
+    "wall_sec": 0.42,
+    "params": {
+     "method": "fixed",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.5,
+     "conf_threshold": 0.0,
+     "switch_penalty": 0.0,
+     "min_segment_sec": 0.0,
+     "snap_radius_sec": 0.0,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 0.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   },
+   "noisy": {
+    "n_files": 200,
+    "n_gt": 596,
+    "n_pred": 940,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.0426,
+      "recall": 0.0671,
+      "f1": 0.0521
+     },
+     "0.5s": {
+      "precision": 0.0777,
+      "recall": 0.1225,
+      "f1": 0.0951
+     },
+     "1s": {
+      "precision": 0.1383,
+      "recall": 0.2181,
+      "f1": 0.1693
+     },
+     "2s": {
+      "precision": 0.2681,
+      "recall": 0.4228,
+      "f1": 0.3281
+     }
+    },
+    "mae_sec": 0.4657,
+    "over_splits": 810,
+    "misses": 466,
+    "insertion_splits": 33,
+    "frame_label_accuracy": 0.5927,
+    "inferences_per_audio_sec": 0.132,
+    "wall_sec": 0.49,
+    "params": {
+     "method": "fixed",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.5,
+     "conf_threshold": 0.0,
+     "switch_penalty": 0.0,
+     "min_segment_sec": 0.0,
+     "snap_radius_sec": 0.0,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 0.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   }
+  },
+  "stream": {
+   "clean": {
+    "n_files": 200,
+    "n_gt": 596,
+    "n_pred": 569,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.2337,
+      "recall": 0.2232,
+      "f1": 0.2283
+     },
+     "0.5s": {
+      "precision": 0.29,
+      "recall": 0.2768,
+      "f1": 0.2833
+     },
+     "1s": {
+      "precision": 0.471,
+      "recall": 0.4497,
+      "f1": 0.4601
+     },
+     "2s": {
+      "precision": 0.6309,
+      "recall": 0.6023,
+      "f1": 0.6163
+     }
+    },
+    "mae_sec": 0.3678,
+    "over_splits": 301,
+    "misses": 328,
+    "insertion_splits": 18,
+    "frame_label_accuracy": 0.7822,
+    "inferences_per_audio_sec": 3.233,
+    "wall_sec": 5.59,
+    "params": {
+     "method": "stream",
+     "hop_sec": 0.24,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0.5,
+     "switch_penalty": 2.0,
+     "min_segment_sec": 4.0,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 3.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   },
+   "noisy": {
+    "n_files": 200,
+    "n_gt": 596,
+    "n_pred": 703,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.1309,
+      "recall": 0.1544,
+      "f1": 0.1416
+     },
+     "0.5s": {
+      "precision": 0.2176,
+      "recall": 0.2567,
+      "f1": 0.2356
+     },
+     "1s": {
+      "precision": 0.3542,
+      "recall": 0.4178,
+      "f1": 0.3834
+     },
+     "2s": {
+      "precision": 0.5192,
+      "recall": 0.6124,
+      "f1": 0.562
+     }
+    },
+    "mae_sec": 0.4289,
+    "over_splits": 454,
+    "misses": 347,
+    "insertion_splits": 16,
+    "frame_label_accuracy": 0.695,
+    "inferences_per_audio_sec": 3.992,
+    "wall_sec": 5.81,
+    "params": {
+     "method": "stream",
+     "hop_sec": 0.24,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0.5,
+     "switch_penalty": 2.0,
+     "min_segment_sec": 4.0,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 3.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   }
+  },
+  "overlap": {
+   "clean": {
+    "n_files": 200,
+    "n_gt": 596,
+    "n_pred": 495,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.2121,
+      "recall": 0.1762,
+      "f1": 0.1925
+     },
+     "0.5s": {
+      "precision": 0.2667,
+      "recall": 0.2215,
+      "f1": 0.242
+     },
+     "1s": {
+      "precision": 0.4586,
+      "recall": 0.3809,
+      "f1": 0.4161
+     },
+     "2s": {
+      "precision": 0.6485,
+      "recall": 0.5386,
+      "f1": 0.5885
+     }
+    },
+    "mae_sec": 0.3824,
+    "over_splits": 268,
+    "misses": 369,
+    "insertion_splits": 15,
+    "frame_label_accuracy": 0.7619,
+    "inferences_per_audio_sec": 1.57,
+    "wall_sec": 2.41,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0.0,
+     "switch_penalty": 2.0,
+     "min_segment_sec": 4.0,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   },
+   "noisy": {
+    "n_files": 200,
+    "n_gt": 596,
+    "n_pred": 610,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.0967,
+      "recall": 0.099,
+      "f1": 0.0978
+     },
+     "0.5s": {
+      "precision": 0.1885,
+      "recall": 0.193,
+      "f1": 0.1907
+     },
+     "1s": {
+      "precision": 0.3344,
+      "recall": 0.3423,
+      "f1": 0.3383
+     },
+     "2s": {
+      "precision": 0.5787,
+      "recall": 0.5923,
+      "f1": 0.5854
+     }
+    },
+    "mae_sec": 0.4621,
+    "over_splits": 406,
+    "misses": 392,
+    "insertion_splits": 11,
+    "frame_label_accuracy": 0.6576,
+    "inferences_per_audio_sec": 1.899,
+    "wall_sec": 2.65,
+    "params": {
+     "method": "overlap",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0.0,
+     "switch_penalty": 2.0,
+     "min_segment_sec": 4.0,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   }
+  },
+  "fixed": {
+   "clean": {
+    "n_files": 200,
+    "n_gt": 596,
+    "n_pred": 561,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.1141,
+      "recall": 0.1074,
+      "f1": 0.1106
+     },
+     "0.5s": {
+      "precision": 0.1497,
+      "recall": 0.1409,
+      "f1": 0.1452
+     },
+     "1s": {
+      "precision": 0.2727,
+      "recall": 0.2567,
+      "f1": 0.2645
+     },
+     "2s": {
+      "precision": 0.4563,
+      "recall": 0.4295,
+      "f1": 0.4425
+     }
+    },
+    "mae_sec": 0.4293,
+    "over_splits": 408,
+    "misses": 443,
+    "insertion_splits": 19,
+    "frame_label_accuracy": 0.7042,
+    "inferences_per_audio_sec": 0.212,
+    "wall_sec": 0.43,
+    "params": {
+     "method": "fixed",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0.0,
+     "switch_penalty": 1.0,
+     "min_segment_sec": 4.0,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   },
+   "noisy": {
+    "n_files": 200,
+    "n_gt": 596,
+    "n_pred": 672,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.0744,
+      "recall": 0.0839,
+      "f1": 0.0789
+     },
+     "0.5s": {
+      "precision": 0.1414,
+      "recall": 0.1594,
+      "f1": 0.1498
+     },
+     "1s": {
+      "precision": 0.2738,
+      "recall": 0.3087,
+      "f1": 0.2902
+     },
+     "2s": {
+      "precision": 0.4598,
+      "recall": 0.5185,
+      "f1": 0.4874
+     }
+    },
+    "mae_sec": 0.4902,
+    "over_splits": 488,
+    "misses": 412,
+    "insertion_splits": 14,
+    "frame_label_accuracy": 0.6211,
+    "inferences_per_audio_sec": 0.258,
+    "wall_sec": 0.48,
+    "params": {
+     "method": "fixed",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0.0,
+     "switch_penalty": 1.0,
+     "min_segment_sec": 4.0,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   }
+  },
+  "twostage": {
+   "clean": {
+    "n_files": 200,
+    "n_gt": 596,
+    "n_pred": 475,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.1726,
+      "recall": 0.1376,
+      "f1": 0.1531
+     },
+     "0.5s": {
+      "precision": 0.2189,
+      "recall": 0.1745,
+      "f1": 0.1942
+     },
+     "1s": {
+      "precision": 0.3326,
+      "recall": 0.2651,
+      "f1": 0.2951
+     },
+     "2s": {
+      "precision": 0.56,
+      "recall": 0.4463,
+      "f1": 0.4967
+     }
+    },
+    "mae_sec": 0.3433,
+    "over_splits": 317,
+    "misses": 438,
+    "insertion_splits": 12,
+    "frame_label_accuracy": 0.7311,
+    "inferences_per_audio_sec": 5.179,
+    "wall_sec": 5.88,
+    "params": {
+     "method": "twostage",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0.0,
+     "switch_penalty": 2.0,
+     "min_segment_sec": 4.0,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   },
+   "noisy": {
+    "n_files": 200,
+    "n_gt": 596,
+    "n_pred": 565,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.0867,
+      "recall": 0.0822,
+      "f1": 0.0844
+     },
+     "0.5s": {
+      "precision": 0.1805,
+      "recall": 0.1711,
+      "f1": 0.1757
+     },
+     "1s": {
+      "precision": 0.3186,
+      "recall": 0.302,
+      "f1": 0.3101
+     },
+     "2s": {
+      "precision": 0.5097,
+      "recall": 0.4832,
+      "f1": 0.4961
+     }
+    },
+    "mae_sec": 0.4727,
+    "over_splits": 385,
+    "misses": 416,
+    "insertion_splits": 17,
+    "frame_label_accuracy": 0.6319,
+    "inferences_per_audio_sec": 6.888,
+    "wall_sec": 7.61,
+    "params": {
+     "method": "twostage",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0.0,
+     "switch_penalty": 2.0,
+     "min_segment_sec": 4.0,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 4.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   }
+  }
+ }
+}
