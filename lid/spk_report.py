@@ -20,7 +20,7 @@ from pathlib import Path
 import yaml
 
 MIN_GROUP = 8
-DKEYS = ["coverage@risk1", "coverage@risk2", "coverage@risk5", "ja_to_other@risk2", "other_to_ja@risk2", "unseen_accept@risk2",
+DKEYS = ["coverage@risk1", "coverage@risk2", "coverage@risk5", "coverage@risk2_snr10", "ja_to_other@risk2", "other_to_ja@risk2", "unseen_accept@risk2",
          "spk_speakers_with_wrong_decision@risk2", "spk_coverage_bottom10@risk2", "macro_f1_forced"]
 KEYS = ["f1_3s", "f1_8s", "spk_mean_3s", "spk_mean_8s", "spk_bottom10_3s", "spk_bottom10_8s", "f1_8s_snr5", "spk_bottom10_8s_snr5",
         "heldout_fa_8s"]
@@ -91,7 +91,7 @@ def main(argv=None):
                      "violations": check(res, ref) if ref and r.name != args.ref else []})
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out + ".json").write_text(json.dumps(rows, indent=1, ensure_ascii=False))
-    head = ["run", "cov@risk1", "cov@risk2", "cov@risk5", "ja→他@risk2", "他→ja@risk2", "未知言語受理@risk2", "誤確定した話者",
+    head = ["run", "cov@risk1", "cov@risk2", "cov@risk5", "cov@risk2 雑音 SNR10", "ja→他@risk2", "他→ja@risk2", "未知言語受理@risk2", "誤確定した話者",
             "区間F1(強制)", "score(窓)", "F1 3s", "F1 8s", "話者平均 8s", "下位10% 3s", "下位10% 8s", "F1 8s SNR5",
             "最悪の言語×性別（話者平均 8s）", "条件違反" + (f"（対 {args.ref}）" if args.ref else ""), "内容"]
     lines = ["# 話者汎化実験（新 dev のみ・自動生成: python -m lid.spk_report）", "",
@@ -101,7 +101,7 @@ def main(argv=None):
              "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for x in rows:
         f = lambda v: "-" if v is None else f"{v:.3f}"  # noqa: E731
-        lines.append("| " + " | ".join([x["run"], f(x["coverage@risk1"]), f(x["coverage@risk2"]), f(x["coverage@risk5"]),
+        lines.append("| " + " | ".join([x["run"], f(x["coverage@risk1"]), f(x["coverage@risk2"]), f(x["coverage@risk5"]), f(x["coverage@risk2_snr10"]),
                                          f(x["ja_to_other@risk2"]), f(x["other_to_ja@risk2"]), f(x["unseen_accept@risk2"]),
                                          f(x["spk_speakers_with_wrong_decision@risk2"]), f(x["macro_f1_forced"]), f(x["score"]),
                                          f(x["f1_3s"]), f(x["f1_8s"]), f(x["spk_mean_8s"]), f(x["spk_bottom10_3s"]), f(x["spk_bottom10_8s"]),

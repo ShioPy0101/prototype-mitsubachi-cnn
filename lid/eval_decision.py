@@ -2,6 +2,7 @@
 
 区間: 前処理済み分割（data/prepared/spk の dev / test）の各エントリ（同一話者・同一言語）を D 秒ごとに切った区間。
   - 正解: 対象言語はその言語。unknown_train の言語と学習に使っていない未知言語（heldout）は unknown。
+  - seg10s_snr10: 10 秒区間全体に評価用の環境音（SNR 10 dB, 固定シード, 半数は残響付き）を加えた版（3 秒窓）。
   - gapped: 区間内に 0.5〜2 秒の無音（-55 dBFS の白色雑音）を 2〜4 箇所挿入した版。無音窓の除外（VAD）の効果を見る。
 推論窓: W 秒窓・H 秒ホップ（区間が W 未満なら無音埋めで 1 窓）。
 
@@ -32,7 +33,7 @@ from .audio import speech_mask
 from .data import Prepared
 from .decision import METHODS, segment_scores
 from .eval_speaker import speaker_ids
-from .evaluate import Backend
+from .evaluate import Backend, add_eval_noise
 from .metrics import classification_report, softmax
 
 SR = 16000
@@ -126,14 +127,19 @@ def coverage_at_risk(rows: list[dict]) -> dict:
 
 
 def evaluate(predict, prep: Prepared, data_root, split: str, labels, durs=(5.0, 10.0, 20.0), wins=((3.0, 1.0), (8.0, 2.0)),
-             gapped_dur: float = 10.0) -> dict:
+             gapped_dur: float = 10.0, noisy: tuple = ((10.0, 10.0),), only_noisy: bool = False) -> dict:
+    """noisy: (区間長, SNR dB) の組。区間全体に評価用ノイズ（固定シード, 半数は残響付き）を加え、3 秒窓で評価する。"""
     spk = speaker_ids(prep, data_root, split)
     res = {}
-    conds = [(d, False) for d in durs] + [(gapped_dur, True)]
-    for d, gapped in conds:
+    conds = [] if only_noisy else [(d, False, None) for d in durs] + [(gapped_dur, True, None)]
+    conds += [(d, False, snr) for d, snr in noisy]
+    for d, gapped, snr in conds:
         segs = build_segments(prep, d, gapped)
+        if snr is not None:
+            noisy_w = add_eval_noise(np.stack([w for w, _, _ in segs]), snr, seed=int(snr * 10) + 3)
+            segs = [(noisy_w[k], t, ei) for k, (_, t, ei) in enumerate(segs)]
         truth = np.array([t for _, t, _ in segs])
-        for win, hop in wins:
+        for win, hop in (wins if snr is None else wins[:1]):
             allw, sp, owner = [], [], []
             for k, (w, _, _) in enumerate(segs):
                 ws, s = windows_of(w, win, hop)
@@ -142,7 +148,7 @@ def evaluate(predict, prep: Prepared, data_root, split: str, labels, durs=(5.0, 
                 owner += [k] * len(ws)
             probs = softmax(predict(np.stack(allw)))
             sp, owner = np.array(sp), np.array(owner)
-            key = f"{'gapped' if gapped else 'seg'}{d:g}s_win{win:g}s"
+            key = f"{'gapped' if gapped else 'seg'}{d:g}s{'' if snr is None else f'_snr{snr:g}'}_win{win:g}s"
             entry = {"n_segments": len(segs), "n_target": int((truth != labels.index("unknown")).sum()),
                      "windows_per_segment": round(len(allw) / max(1, len(segs)), 2), "methods": {}}
             for vad in ([True, False] if gapped else [True]):
@@ -185,6 +191,10 @@ def headline(res: dict, key: str = "seg10s_win3s", method: str = "mean") -> dict
         if r == "risk2" and op:
             h.update({f"{k}@risk2": op[k] for k in ("threshold", "min_agree", "accuracy_decided", "ja_to_other", "other_to_ja", "unseen_accept")})
     h.update({f"spk_{k}@risk2": v for k, v in e["per_speaker_at_risk2"].items() if k != "n_speakers"})
+    nk = "seg10s_snr10_win3s"
+    if nk in res:
+        op = res[nk]["methods"][method]["coverage_at_risk"]["risk2"]
+        h["coverage@risk2_snr10"] = op["coverage"] if op else 0.0
     return h
 
 
@@ -196,6 +206,7 @@ def main(argv=None):
     ap.add_argument("--lidw", default=None)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--add-noisy", action="store_true", help="既存の結果に雑音条件だけを追加する")
     ap.add_argument("--final", action="store_true", help="test の評価を許可する（構成確定後のみ）")
     args = ap.parse_args(argv)
     if args.split == "test" and not args.final:
@@ -203,7 +214,11 @@ def main(argv=None):
     run = Path(args.run)
     name = Path(args.lidw).name if args.lidw else "best.pt"
     path = run / f"dec_{Path(args.data).name}_{args.split}_{name.replace('.', '_')}.json"
-    if path.exists() and not args.force:
+    prev = json.loads(path.read_text()) if path.exists() else None
+    if prev and args.add_noisy and "seg10s_snr10_win3s" in prev["conditions"]:
+        print("[skip]", path)
+        return
+    if prev and not args.force and not args.add_noisy:
         print("[skip]", path)
         return
     be = Backend(run, None, args.device)
@@ -224,7 +239,10 @@ def main(argv=None):
 
     prep = Prepared(args.data, args.split)
     t0 = time.time()
-    res = evaluate(predict, prep, args.data, args.split, be.labels)
+    if prev and args.add_noisy:
+        res = {**prev["conditions"], **evaluate(predict, prep, args.data, args.split, be.labels, only_noisy=True)}
+    else:
+        res = evaluate(predict, prep, args.data, args.split, be.labels)
     out = {"run": run.name, "backend": name, "split": args.split, "headline": headline(res), "conditions": res,
            "eval_sec": round(time.time() - t0, 1)}
     path.write_text(json.dumps(out, indent=1, ensure_ascii=False))

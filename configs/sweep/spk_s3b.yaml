@@ -1,0 +1,26 @@
+# 話者汎化 Stage 3b: Stage 2 で効いた拡張の組み合わせ（dev のみ。学習量は Stage 1/2 と同じ）。比較対象は s1_all_spksqrt（従来の拡張レシピ）
+# Stage 2 の結果（拡張なし比, 下位 10% 話者 8 秒）: 再生速度 +0.13, ピッチ ±6 +0.12, VTLP +0.12, フォルマント +0.09, フィルタ +0.08,
+#   ノイズ+残響は雑音下 F1 +0.28（SNR 5 dB）だが雑音なしの F1 −0.02。テンポ・強い SpecAugment・強いノイズは不採用
+common:
+  data: data/prepared/spk
+  features: {n_mels: 24}
+  crop_sec: 8.0
+  crop_fill: pad
+  epochs: 16
+  patience: 99
+  samples_per_epoch: 24000
+  balance: speaker_sqrt
+  model: {arch: ds1d, stem: {ch: 64, k: 3, stride: 1}, kernel: 5, pool: stats,
+          blocks: [[64, 2, 1], [64, 1, 2], [96, 2, 1], [96, 1, 2], [128, 1, 4]]}
+  # 声質（再生速度・ピッチ・フォルマント・VTLP）+ 帯域制限フィルタ。ノイズ・SpecAugment なし
+  aug: {enabled: true, p_speed: 0.5, p_pitch: 0.3, pitch_semitones: 6.0, p_formant: 0.3, formant_range: [0.9, 1.1],
+        p_freq_warp: 0.5, p_filter: 0.4, p_reverb: 0.0, p_noise: 0.0, p_babble: 0.0, p_gain: 0.0, p_clip: 0.0,
+        spec_time_masks: 0, spec_freq_masks: 0, p_tempo: 0.0, p_eq: 0.0}
+runs:
+  s3b_voice: {note: "声質（再生速度 p0.5・ピッチ ±6 p0.3・フォルマント ±10% p0.3・VTLP p0.5）+ フィルタ p0.4"}
+  s3b_voice_noise: {aug: {p_noise: 0.7, p_babble: 0.15, p_reverb: 0.4, p_gain: 0.8, p_clip: 0.15},
+                    note: "s3b_voice + 環境音・残響・音量・クリップ（従来の強度）"}
+  s3b_voice_noise_lite: {aug: {p_noise: 0.4, p_babble: 0.15, p_reverb: 0.25, p_gain: 0.8, p_clip: 0.1},
+                         note: "s3b_voice + 環境音 p0.4・残響 p0.25・音量・クリップ（雑音なしの精度低下を抑える）"}
+  s3b_voice_noise_eq: {aug: {p_noise: 0.4, p_babble: 0.15, p_reverb: 0.25, p_gain: 0.8, p_clip: 0.1, p_eq: 0.3, eq_db: 9.0},
+                       note: "s3b_voice_noise_lite + ランダム EQ ±9 dB p0.3"}
