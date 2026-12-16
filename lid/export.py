@@ -261,8 +261,10 @@ def main(argv=None):
     # キャリブレーション: 学習データのクロップ（拡張なし）のみ
     train = Prepared(cfg["data"], "train")
     rng = np.random.default_rng(0)
-    tw, _, _ = fixed_crops(train, crop, n_crops=1)
-    tw = tw[rng.choice(len(tw), size=min(args.calib, len(tw)), replace=False)]
+    # 学習データからエントリを無作為に選んでから切り出す（学習データ全体を切り出すとメモリに載らない）
+    labeled = [i for i, e in enumerate(train.index) if e["label"] >= 0]
+    pick = sorted(rng.choice(len(labeled), size=min(args.calib, len(labeled)), replace=False))
+    tw, _, _ = fixed_crops(train, crop, n_crops=1, indices=[labeled[k] for k in pick])
     with torch.no_grad():
         calib = feat(torch.from_numpy(tw)).numpy()
     quantize_int8(fp32, int8, calib)

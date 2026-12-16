@@ -157,11 +157,13 @@ class TrainCrops(Dataset):
         return torch.from_numpy(x), self.prep.index[i]["label"], torch.from_numpy(tgt), (self.spk_index[str(s)] if s is not None else -1)
 
 
-def fixed_crops(prep: Prepared, crop_sec: float, n_crops: int = 3, include_unlabeled: bool = False):
-    """評価用の決定的クロップ（発話内で等間隔に n_crops 箇所）。戻り値: waves (K, N), labels, utt_ids"""
+def fixed_crops(prep: Prepared, crop_sec: float, n_crops: int = 3, include_unlabeled: bool = False, indices=None):
+    """評価用の決定的クロップ（発話内で等間隔に n_crops 箇所）。戻り値: waves (K, N), labels, utt_ids
+    indices: 対象エントリの番号（None なら全エントリ）"""
     n = int(crop_sec * SR)
     waves, labels, utts = [], [], []
-    for i, e in enumerate(prep.index):
+    for i in (range(len(prep.index)) if indices is None else indices):
+        e = prep.index[i]
         if e["label"] < 0 and not include_unlabeled:
             continue
         L = e["length"]
