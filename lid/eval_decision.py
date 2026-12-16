@@ -37,7 +37,7 @@ from .evaluate import Backend, add_eval_noise
 from .metrics import classification_report, softmax
 
 SR = 16000
-THRESHOLDS = [round(x, 3) for x in np.r_[np.arange(0.3, 0.9, 0.05), np.arange(0.9, 1.0, 0.01)]]
+THRESHOLDS = [round(float(x), 2) for x in np.arange(0.30, 0.995, 0.01)]  # 0.01 刻み（粗い刻みだと coverage@risk が階段状に飛ぶ）
 AGREES = [0.0, 0.5, 0.7]
 RISKS = [0.01, 0.02, 0.05]
 
