@@ -13,7 +13,7 @@
   4. 次のいずれかなら unknown を返す:
        - 有効な窓が min_windows 未満（無音・短すぎる）
        - c が unknown クラス（対象外の言語と判定）
-       - 信頼度 < threshold
+       - 信頼度 < threshold（tiers があれば有効窓数に応じたしきい値。窓が少ない短い区間ほど高いしきい値にする）
        - 窓間の一致率（c を最尤とした窓の割合）< min_agree
 ブラウザ実装（web/src/segment/decision.ts）と同じ定義。
 """
@@ -34,6 +34,15 @@ class DecisionParams:
     min_agree: float = 0.0
     min_windows: int = 1
     min_speech: float = 0.5
+    # 有効窓数に応じたしきい値: [(最小窓数, しきい値), ...]。最小窓数が n 以下の行のうち最小窓数が最大の行を使う。空なら threshold
+    tiers: tuple = ()
+
+    def threshold_for(self, n: int) -> float:
+        t = self.threshold
+        for m, th in sorted(self.tiers):
+            if n >= m:
+                t = th
+        return t
 
 
 def aggregate(probs: np.ndarray, method: str) -> np.ndarray:
@@ -61,6 +70,6 @@ def segment_scores(probs: np.ndarray, speech_frac: np.ndarray, method: str, min_
 
 def decide(c: int, conf: float, agree: float, n: int, unknown_idx: int, p: DecisionParams) -> int:
     """最終判定（クラス番号, unknown_idx = 判定保留/対象外）。"""
-    if c < 0 or n < p.min_windows or c == unknown_idx or conf < p.threshold or agree < p.min_agree:
+    if c < 0 or n < p.min_windows or c == unknown_idx or conf < p.threshold_for(n) or agree < p.min_agree:
         return unknown_idx
     return c

@@ -31,7 +31,7 @@ import numpy as np
 
 from .audio import speech_mask
 from .data import Prepared
-from .decision import METHODS, segment_scores
+from .decision import METHODS, DecisionParams, decide, segment_scores
 from .eval_speaker import speaker_ids
 from .evaluate import Backend, add_eval_noise
 from .metrics import classification_report, softmax
@@ -126,8 +126,26 @@ def coverage_at_risk(rows: list[dict]) -> dict:
     return out
 
 
+def speaker_stats(dec: np.ndarray, segs, spk, unk: int) -> dict:
+    """話者ごと: 誤った確定をした話者の割合と、話者別 coverage（平均・下位 10%）。対象言語の区間のみ。"""
+    by: dict[str, list] = {}
+    for k, (_, t, ei) in enumerate(segs):
+        if t != unk:
+            by.setdefault(str(spk[ei]), []).append((dec[k] != unk, dec[k] != unk and dec[k] != t))
+    covs = np.sort([np.mean([a for a, _ in v]) for v in by.values()])
+    return {"n_speakers": len(by),
+            "speakers_with_wrong_decision": round(float(np.mean([any(b for _, b in v) for v in by.values()])), 4),
+            "coverage_bottom10": round(float(covs[: max(1, int(np.ceil(0.1 * len(covs))))].mean()), 4),
+            "coverage_mean": round(float(covs.mean()), 4)}
+
+
+def apply_policy(sc: np.ndarray, unk: int, policy: DecisionParams) -> np.ndarray:
+    return np.array([decide(int(c), conf, agree, int(n), unk, policy) for c, conf, agree, n in sc], dtype=int)
+
+
 def evaluate(predict, prep: Prepared, data_root, split: str, labels, durs=(5.0, 10.0, 20.0), wins=((3.0, 1.0), (8.0, 2.0)),
-             gapped_dur: float = 10.0, noisy: tuple = ((10.0, 10.0),), only_noisy: bool = False) -> dict:
+             gapped_dur: float = 10.0, noisy: tuple = ((10.0, 10.0),), only_noisy: bool = False,
+             policy: DecisionParams | None = None, raw: dict | None = None) -> dict:
     """noisy: (区間長, SNR dB) の組。区間全体に評価用ノイズ（固定シード, 半数は残響付き）を加え、3 秒窓で評価する。"""
     spk = speaker_ids(prep, data_root, split)
     res = {}
@@ -165,15 +183,13 @@ def evaluate(predict, prep: Prepared, data_root, split: str, labels, durs=(5.0, 
                         unk = labels.index("unknown")
                         dec = np.where((sc[:, 0] < 0) | (sc[:, 0] == unk) | (sc[:, 1] < op["threshold"]) | (sc[:, 2] < op["min_agree"]),
                                        unk, sc[:, 0]).astype(int)
-                        by: dict[str, list] = {}
-                        for k, (_, t, ei) in enumerate(segs):
-                            if t != unk:
-                                by.setdefault(str(spk[ei]), []).append((dec[k] != unk, dec[k] != unk and dec[k] != t))
-                        covs = np.sort([np.mean([a for a, _ in v]) for v in by.values()])
-                        per_spk = {"n_speakers": len(by),
-                                   "speakers_with_wrong_decision": round(float(np.mean([any(b for _, b in v) for v in by.values()])), 4),
-                                   "coverage_bottom10": round(float(covs[: max(1, int(np.ceil(0.1 * len(covs))))].mean()), 4),
-                                   "coverage_mean": round(float(covs.mean()), 4)}
+                        per_spk = speaker_stats(dec, segs, spk, unk)
+                    if vad and raw is not None and m == "mean":
+                        raw[key] = {"sc": sc, "truth": truth, "speaker": np.array([str(spk[ei]) for _, _, ei in segs])}
+                    if vad and policy is not None and m == policy.method:
+                        pdec = apply_policy(sc, labels.index("unknown"), policy)
+                        entry["policy"] = {**metrics_at(pdec, truth, labels),
+                                           **speaker_stats(pdec, segs, spk, labels.index("unknown"))}
                     entry["methods"][f"{m}{'' if vad else '_novad'}"] = {
                         "macro_f1_forced": classification_report(truth, forced, labels)["macro_f1"],
                         "coverage_at_risk": car, "per_speaker_at_risk2": per_spk, "curve": rows}
@@ -207,6 +223,8 @@ def main(argv=None):
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--add-noisy", action="store_true", help="既存の結果に雑音条件だけを追加する")
+    ap.add_argument("--policy", default=None, help="判定パラメータ JSON（dev で決めたもの）を固定して評価する")
+    ap.add_argument("--save-raw", action="store_true", help="区間ごとの得点を npz に保存する（判定パラメータの調整用, dev のみ）")
     ap.add_argument("--final", action="store_true", help="test の評価を許可する（構成確定後のみ）")
     args = ap.parse_args(argv)
     if args.split == "test" and not args.final:
@@ -242,7 +260,16 @@ def main(argv=None):
     if prev and args.add_noisy:
         res = {**prev["conditions"], **evaluate(predict, prep, args.data, args.split, be.labels, only_noisy=True)}
     else:
-        res = evaluate(predict, prep, args.data, args.split, be.labels)
+        policy = None
+        if args.policy:
+            pj = json.loads(Path(args.policy).read_text())
+            policy = DecisionParams(**{**pj["params"], "tiers": tuple(tuple(t) for t in pj["params"].get("tiers", ()))})
+        raw = {} if args.save_raw else None
+        if args.save_raw and args.split != "dev":
+            raise SystemExit("--save-raw は dev のみ")
+        res = evaluate(predict, prep, args.data, args.split, be.labels, policy=policy, raw=raw)
+        if raw:
+            np.savez_compressed(path.with_suffix(".raw.npz"), **{f"{k}__{f}": v[f] for k, v in raw.items() for f in v})
     out = {"run": run.name, "backend": name, "split": args.split, "headline": headline(res), "conditions": res,
            "eval_sec": round(time.time() - t0, 1)}
     path.write_text(json.dumps(out, indent=1, ensure_ascii=False))

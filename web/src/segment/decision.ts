@@ -4,7 +4,9 @@
  * 目的は Gemini の文字起こしに渡す言語ヒント。判定できない区間は無理に確定せず unknown（判定保留）を返す。
  *  1. 発話の少ない窓（speech < min_speech）と、確率の無い窓（無音で推論しなかった窓）は投票から除外
  *  2. 集約: majority（最尤クラスの得票率）/ weighted（最大確率で重み付けした得票率）/ mean（確率の平均）
- *  3. 有効な窓が min_windows 未満・最上位が unknown クラス・信頼度 < threshold・窓間の一致率 < min_agree なら unknown
+ *  3. 有効な窓が min_windows 未満・最上位が unknown クラス・信頼度 < しきい値・窓間の一致率 < min_agree なら unknown
+ *     しきい値は tiers があれば有効窓数に応じて変える（窓が少ない短い区間ほど高い）。既定値は dev で決めたもの
+ *     （reports/speaker/decision_policy.json, 3 秒窓・1 秒ホップ前提）
  * 日本語へのフォールバック等はここでは行わない（unknown の扱いはアプリケーション側で決める）。
  */
 import { WindowResult } from './boundary';
@@ -17,14 +19,27 @@ export interface DecisionParams {
   min_agree: number;
   min_windows: number;
   min_speech: number;
+  /** [最小窓数, しきい値] の組。最小窓数が有効窓数以下の行のうち最小窓数が最大の行を使う。空なら threshold */
+  tiers?: [number, number][];
+}
+
+export function thresholdFor(p: DecisionParams, n: number): number {
+  let t = p.threshold;
+  for (const [m, th] of [...(p.tiers ?? [])].sort((a, b) => a[0] - b[0])) if (n >= m) t = th;
+  return t;
 }
 
 export const DEFAULT_DECISION: DecisionParams = {
   method: 'mean',
-  threshold: 0.75,
+  threshold: 0.94,
   min_agree: 0,
   min_windows: 1,
   min_speech: 0.5,
+  tiers: [
+    [1, 0.94],
+    [4, 0.76],
+    [15, 0.49],
+  ],
 };
 
 export interface Decision {
@@ -85,7 +100,7 @@ export function decide(
   let reason: Decision['reason'] = 'ok';
   if (keep.length < p.min_windows) reason = 'too_few_windows';
   else if (c === unknownIdx) reason = 'unknown_class';
-  else if (sc[c] < p.threshold) reason = 'low_confidence';
+  else if (sc[c] < thresholdFor(p, keep.length)) reason = 'low_confidence';
   else if (agree < p.min_agree) reason = 'disagreement';
   return reason === 'ok' ? { label: c, decided: true, reason, ...base } : { label: unknownIdx, decided: false, reason, ...base };
 }

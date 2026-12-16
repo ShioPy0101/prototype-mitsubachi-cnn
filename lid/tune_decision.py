@@ -1,0 +1,111 @@
+"""音声区間の言語判定パラメータ（有効窓数に応じた段階的しきい値）を dev で決める。
+
+dev の区間ごとの得点（eval_decision --save-raw）から、次を満たす組み合わせのうち確定率の平均が最大のものを選ぶ:
+  - 各段（有効窓数の範囲）に入る区間について、条件ごとの誤確定の割合 ≤ target
+  - 各条件（5 / 10 / 20 秒、無音を挟む 10 秒、雑音 SNR 10 dB の 10 秒）の誤確定の割合 ≤ target
+誤確定 = 誤った対象言語の確定 + 未知言語（対象外）の受理。窓は 3 秒・1 秒ホップ、集約は確率の平均。
+
+    python -m lid.tune_decision --raw runs/<run>/dec_spk_dev_model_lidw.raw.npz --out reports/speaker/decision_policy.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+from pathlib import Path
+
+import numpy as np
+
+from .decision import DecisionParams, decide
+
+CONDS = ["seg5s_win3s", "seg10s_win3s", "seg20s_win3s", "gapped10s_win3s", "seg10s_snr10_win3s"]
+THS = [round(float(x), 2) for x in np.arange(0.40, 0.995, 0.01)]
+
+
+def load(path: Path) -> dict:
+    z = np.load(path)
+    return {c: {"sc": z[f"{c}__sc"], "truth": z[f"{c}__truth"]} for c in CONDS}
+
+
+def stats(dec: np.ndarray, truth: np.ndarray, unk: int) -> dict:
+    d = dec != unk
+    wrong = d & (dec != truth)
+    tgt = truth != unk
+    return {"coverage": float((d & tgt).sum() / max(1, tgt.sum())), "risk": float(wrong.sum() / max(1, d.sum())),
+            "n_decided": int(d.sum()), "n_wrong": int(wrong.sum())}
+
+
+def run_policy(data: dict, p: DecisionParams, unk: int) -> dict:
+    out = {}
+    for c, v in data.items():
+        dec = np.array([decide(int(a), b, g, int(n), unk, p) for a, b, g, n in v["sc"]])
+        out[c] = stats(dec, v["truth"], unk)
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--raw", required=True)
+    ap.add_argument("--labels", default=None, help="labels.json（既定: raw と同じ run の labels.json）")
+    ap.add_argument("--target", type=float, default=0.02)
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args(argv)
+    raw = Path(args.raw)
+    labels = json.loads(Path(args.labels or raw.parent / "labels.json").read_text())
+    unk = labels.index("unknown")
+    data = load(raw)
+    print("有効窓数の分布:", {c: np.percentile(v["sc"][:, 3], [10, 50, 90]).tolist() for c, v in data.items()})
+
+    def tier_threshold(lo: int, hi: int) -> float | None:
+        """有効窓数 [lo, hi) の区間について、各条件の誤確定 ≤ target となる最小のしきい値。"""
+        subs = []
+        for v in data.values():
+            m = (v["sc"][:, 3] >= lo) & (v["sc"][:, 3] < hi)
+            if m.any():
+                subs.append((v["sc"][m], v["truth"][m]))
+        if not subs:
+            return None
+        for t in THS:
+            p = DecisionParams(threshold=t)
+            if all(stats(np.array([decide(int(a), b, g, int(n), unk, p) for a, b, g, n in sc]), tr, unk)["risk"] <= args.target
+                   for sc, tr in subs):
+                return t
+        return 1.01  # どのしきい値でも満たさない: その段は常に判定保留
+
+    best = None
+    for b1, b2 in itertools.product([3, 4, 5, 6, 7], [8, 10, 12, 15, 18]):
+        if b2 <= b1:
+            continue
+        tiers = []
+        for lo, hi in ((1, b1), (b1, b2), (b2, 10**6)):
+            t = tier_threshold(lo, hi)
+            if t is not None:
+                tiers.append((lo, t))
+        p = DecisionParams(method="mean", threshold=tiers[0][1], tiers=tuple(tiers))
+        res = run_policy(data, p, unk)
+        ok = all(r["risk"] <= args.target for r in res.values())
+        cov = float(np.mean([r["coverage"] for r in res.values()]))
+        if ok and (best is None or cov > best[0]):
+            best = (cov, p, res)
+    # 比較: しきい値 1 つ（全条件で誤確定 ≤ target となる最小値）
+    single = None
+    for t in THS:
+        r = run_policy(data, DecisionParams(threshold=t), unk)
+        if all(x["risk"] <= args.target for x in r.values()):
+            single = (t, float(np.mean([x["coverage"] for x in r.values()])), r)
+            break
+    cov, p, res = best
+    out = {"source": str(raw), "target_risk": args.target, "window": {"win_sec": 3.0, "hop_sec": 1.0},
+           "params": {"method": p.method, "threshold": p.threshold, "min_agree": p.min_agree, "min_windows": p.min_windows,
+                      "min_speech": p.min_speech, "tiers": [list(t) for t in p.tiers]},
+           "dev": {"mean_coverage": round(cov, 4), "conditions": res},
+           "single_threshold": None if single is None else {"threshold": single[0], "mean_coverage": round(single[1], 4),
+                                                            "conditions": single[2]}}
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out).write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(json.dumps(out, indent=1, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

@@ -103,9 +103,10 @@ def main(argv=None):
         pr = rng.dirichlet(np.full(len(labels), float(rng.choice([0.3, 1.0, 3.0]))), size=n)
         sp = rng.uniform(0, 1, size=n).round(3)
         dp = DecisionParams(method=["majority", "weighted", "mean"][k % 3], threshold=float(rng.choice([0.0, 0.5, 0.7])),
-                            min_agree=float(rng.choice([0.0, 0.6])), min_windows=int(rng.choice([1, 2])), min_speech=0.5)
+                            min_agree=float(rng.choice([0.0, 0.6])), min_windows=int(rng.choice([1, 2])), min_speech=0.5,
+                            tiers=((1, 0.9), (4, 0.6), (8, 0.4)) if k % 4 == 0 else ())
         c, conf, agree, nw = segment_scores(pr, sp, dp.method, dp.min_speech)
-        dcases.append({"probs": pr.tolist(), "speech": sp.tolist(), "params": dp.__dict__, "label": decide(c, conf, agree, nw, unk, dp),
+        dcases.append({"probs": pr.tolist(), "speech": sp.tolist(), "params": {**dp.__dict__, "tiers": [list(t) for t in dp.tiers]}, "label": decide(c, conf, agree, nw, unk, dp),
                        "top": c, "conf": conf, "agree": agree, "n_windows": nw})
     manifest["decision"] = {"unknown": unk, "cases": dcases}
     (out / "manifest.json").write_text(json.dumps(manifest))

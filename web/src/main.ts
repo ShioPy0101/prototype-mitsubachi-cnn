@@ -58,8 +58,12 @@ function currentParams(): BoundaryParams {
 
 function currentDecision(): DecisionParams {
   const d: DecisionParams = { ...DEFAULT_DECISION, method: ($('dec_method') as HTMLSelectElement).value as AggMethod };
+  // 空欄 = 推奨（有効窓数に応じたしきい値）。数値を入れるとその値だけを使う
   const v = parseFloat(($('dec_threshold') as HTMLInputElement).value);
-  if (!Number.isNaN(v)) d.threshold = v;
+  if (!Number.isNaN(v)) {
+    d.threshold = v;
+    d.tiers = [];
+  }
   return d;
 }
 
