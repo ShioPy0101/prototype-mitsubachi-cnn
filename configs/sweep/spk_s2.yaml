@@ -1,0 +1,34 @@
+# 話者汎化 Stage 2: データ拡張を 1 種類ずつ検証する（dev のみ）。
+# 基準 s2_noaug は拡張なし。各 run は 1 種類の拡張だけを有効にし、強度を 2 段階で比較する（音韻を壊さない強度を探す）。
+# データ・サンプリングは Stage 1 で選んだもの（全データ + speaker_sqrt）。蒸留なし。学習量は Stage 1 と同じ。
+common:
+  data: data/prepared/spk
+  features: {n_mels: 24}
+  crop_sec: 8.0
+  crop_fill: pad
+  epochs: 16
+  patience: 99
+  samples_per_epoch: 24000
+  balance: speaker_sqrt
+  model: {arch: ds1d, stem: {ch: 64, k: 3, stride: 1}, kernel: 5, pool: stats,
+          blocks: [[64, 2, 1], [64, 1, 2], [96, 2, 1], [96, 1, 2], [128, 1, 4]]}
+  # すべての拡張を無効にした状態（各 run はここから 1 つだけ有効にする）
+  aug: {enabled: true, p_speed: 0.0, p_reverb: 0.0, p_filter: 0.0, p_noise: 0.0, p_babble: 0.0, p_gain: 0.0, p_clip: 0.0,
+        p_freq_warp: 0.0, spec_time_masks: 0, spec_freq_masks: 0, p_pitch: 0.0, p_formant: 0.0, p_tempo: 0.0, p_eq: 0.0}
+runs:
+  s2_noaug: {note: "拡張なし（Stage 2 の基準）"}
+  s2_pitch3: {aug: {p_pitch: 0.5, pitch_semitones: 3.0}, note: "ピッチシフト ±3 半音（フォルマント保持）p=0.5"}
+  s2_pitch6: {aug: {p_pitch: 0.5, pitch_semitones: 6.0}, note: "ピッチシフト ±6 半音 p=0.5"}
+  s2_formant10: {aug: {p_formant: 0.5, formant_range: [0.9, 1.1]}, note: "フォルマント変換 ×0.9〜1.1（ピッチ保持）p=0.5"}
+  s2_formant20: {aug: {p_formant: 0.5, formant_range: [0.8, 1.2]}, note: "フォルマント変換 ×0.8〜1.2 p=0.5"}
+  s2_vtlp: {aug: {p_freq_warp: 0.8, warp_range: [0.88, 1.12]}, note: "Mel 軸の伸縮（VTLP, 特徴量領域のフォルマント相当）p=0.8。従来レシピに含まれていたもの"}
+  s2_tempo15: {aug: {p_tempo: 0.5, tempo_range: [0.85, 1.15]}, note: "発話速度 ×0.85〜1.15（ピッチ保持）p=0.5"}
+  s2_tempo30: {aug: {p_tempo: 0.5, tempo_range: [0.7, 1.3]}, note: "発話速度 ×0.7〜1.3 p=0.5"}
+  s2_speed: {aug: {p_speed: 0.5, speed_range: [0.9, 1.1]}, note: "再生速度 ×0.9〜1.1（ピッチ・フォルマント・速度が同時に変わる）p=0.5。従来レシピに含まれていたもの"}
+  s2_specaug: {aug: {spec_time_masks: 2, spec_time_width: 20, spec_freq_masks: 2, spec_freq_width: 6}, note: "SpecAugment 時間 2×20 フレーム・周波数 2×6 帯域（従来の強度）"}
+  s2_specaug_strong: {aug: {spec_time_masks: 3, spec_time_width: 40, spec_freq_masks: 3, spec_freq_width: 8}, note: "SpecAugment 時間 3×40・周波数 3×8"}
+  s2_noise: {aug: {p_noise: 0.7, snr_range: [0.0, 25.0], p_babble: 0.15, p_reverb: 0.4}, note: "環境音（SNR 0〜25 dB）p=0.7 + 残響 p=0.4（従来の強度）"}
+  s2_noise_strong: {aug: {p_noise: 0.9, snr_range: [-5.0, 15.0], p_babble: 0.15, p_reverb: 0.7, rt60_range: [0.3, 1.5]}, note: "環境音（SNR −5〜15 dB）p=0.9 + 残響 p=0.7"}
+  s2_filter: {aug: {p_filter: 0.4}, note: "帯域制限フィルタ（低域・高域・帯域通過）p=0.4（従来の強度）"}
+  s2_eq9: {aug: {p_eq: 0.6, eq_db: 9.0}, note: "ランダム EQ ±9 dB p=0.6"}
+  s2_eq15: {aug: {p_eq: 0.6, eq_db: 15.0}, note: "ランダム EQ ±15 dB p=0.6"}

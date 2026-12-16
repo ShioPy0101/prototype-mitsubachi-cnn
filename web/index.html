@@ -47,12 +47,21 @@
           <label>無音スナップ半径 (秒) <input id="snap_radius_sec" type="number" step="0.1" min="0" /></label>
           <label>推論窓 (秒, 0 = 学習時の長さ) <input id="win_sec" type="number" step="0.5" min="0" /></label>
           <label>境界の再推定範囲 (秒, 共有畳み込みのみ) <input id="refine_sec" type="number" step="0.5" min="0" /></label>
+          <label>区間判定の集約
+            <select id="dec_method">
+              <option value="mean">確率の平均（推奨）</option>
+              <option value="weighted">信頼度で重み付けした多数決</option>
+              <option value="majority">多数決</option>
+            </select>
+          </label>
+          <label>区間判定の信頼度しきい値（未満は判定保留。空欄 = 推奨: 発話の長さに応じて自動） <input id="dec_threshold" type="number" step="0.05" min="0" max="1" placeholder="自動" /></label>
           <button id="reset">推奨値に戻す</button>
         </div>
       </details>
       <button id="run" disabled>解析</button>
       <span id="status"></span>
     </section>
+    <section class="decision" id="decision"></section>
     <section class="metrics" id="metrics"></section>
     <section class="viz">
       <div class="legend" id="legend"></div>
@@ -65,7 +74,7 @@
       <h2>言語境界の候補</h2>
       <table id="bounds"><thead><tr><th>位置</th><th>切り替わり</th><th></th></tr></thead><tbody></tbody></table>
       <h2>区間</h2>
-      <table id="segs"><thead><tr><th>開始</th><th>終了</th><th>言語</th><th>信頼度</th><th></th></tr></thead><tbody></tbody></table>
+      <table id="segs"><thead><tr><th>開始</th><th>終了</th><th>言語（窓）</th><th>信頼度</th><th>区間の判定</th><th></th></tr></thead><tbody></tbody></table>
     </section>
     <script type="module" src="./src/main.ts"></script>
   </body>

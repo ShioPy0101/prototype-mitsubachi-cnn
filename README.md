@@ -11,11 +11,20 @@ Mitsubachi の音声素材整理で、無音・発話区間検出だけでは分
 > 目標値と実測値は区別して記載しており、未計測の項目は「未計測」と書いている。引き継ぎは [HANDOFF.md](HANDOFF.md)。
 
 ### 結果の要点（実測）
-- 選定モデル `f_ds1d_s_mel24_8s`: 1D DS-CNN、**44,549 パラメータ、配布 51 KB（int8）**、音声 1 秒あたり 1.6M MACs
-- 言語識別 test Macro F1 **0.855**（8 秒窓）/ 0.736（3 秒窓）、SNR 5 dB で 0.725。ただし特定話者で大きく劣化（話者汎化が課題）
-- 言語境界 test F1（許容 1 秒 / 2 秒）: クリーン 0.46 / 0.62、ノイズ 0.38 / 0.56（合成連続音声）
-- ブラウザ（Chromium, 自作 WASM SIMD + 共有畳み込み）: 65 秒の音声を **81 ms**（RTF 0.0012）、初期化 11 ms、ランタイム 1.2 KB
-- WebGPU は実 GPU で**未計測**（WSL 環境に実 GPU アダプタなし）
+
+**推奨モデル `spk_final_s0`（話者汎化版, 2026-12-16）** — 詳細は [reports/SUMMARY.md §0](reports/SUMMARY.md)
+- 構造は従来と同じ 1D DS-CNN（44,549 パラメータ, lidw int8 **52 KB**）。学習データ（Common Voice・Zeroth-Korean を追加, 約 1.7 万話者）と
+  データ拡張（声質・帯域・雑音）で、**学習にない話者への汎化**を改善した
+- 話者を完全に分離した新 test（構成確定後に 1 回）: Macro F1 **0.929**（8 秒窓, 従来 0.714）/ 0.815（3 秒窓, 従来 0.602）、
+  下位 10% 話者の正解率 **0.683**（従来 0.023）、日本語の男性話者の平均正解率 0.98（従来 0.40）
+- **音声区間の言語判定**（Gemini への言語ヒント用。厳密な言語識別は目的としない）: 窓の確率を平均し、自信がなければ `unknown` を返す。
+  前後の区間が同じ言語なら `unknown` を補完する。入力は対象 4 言語だけと想定（学習にない言語の受理は考慮しない）。
+  対象言語の区間で 10 秒区間の**確定率 0.91・誤確定 0.2%**、5 秒 0.86・1.8%、雑音下 0.73・0.6%（test, しきい値は dev で決定）
+- 言語境界（新 test の合成連続音声）F1@1s / 2s: クリーン 0.76 / 0.89、ノイズ 0.67 / 0.79（従来 0.58 / 0.73、0.50 / 0.63）
+- ブラウザ: 65 秒の音声を **90 ms**（自作 WASM SIMD + 共有畳み込み, RTF 0.0014）。速度・メモリは従来と同等
+
+ベースライン `f_ds1d_s_mel24_8s`（2026-12-15, FLEURS のみ）: FLEURS test Macro F1 0.855（8 秒窓）/ 0.736（3 秒窓）、境界 F1@1s 0.46。
+話者を分離した評価では特定の話者で大きく誤る（上記の改善前）。WebGPU は実 GPU で**未計測**。
 
 ## ディレクトリ構成
 
@@ -59,10 +68,19 @@ tests/              Python テスト
   - unknown クラス: 学習用 6 言語（es_419, fr_fr, de_de, ru_ru, vi_vn, th_th, 各 train 最大 600 発話）と、
     **学習に一切使わない** 評価用 5 言語（yue_hant_hk, it_it, id_id, hi_in, ar_eg）。
   - 一部の発話は無音（振幅 ~3.5e-5）で、前処理で自動除外される（例: es_419 train の 60 件中 9 件）。
+- **Mozilla Common Voice 17.0** — ライセンス: **CC0 1.0**
+  - 公式の Hugging Face リポジトリ（mozilla-foundation/common_voice_17_0）は Mozilla Data Collective への移行で中身が削除されたため、
+    同じ配布物のミラー `fsicoli/common_voice_17_0`（revision `8262c16bf297c87a9cd88c51997c4758ed7a8ba2`）から取得（`configs/data_extra.yaml`）。
+  - 使用: 対象 4 言語（ja / en / zh-CN / ko。en は dev・test のみ、ko は other も）と、unknown 用の 11 言語
+    （学習用 fr / de / ru / vi / th、学習に使わない評価用 yue / it / id / hi / ar。es は FLEURS のみ）。話者 ID（client_id）で話者分離に使う。
+  - 「unknown クラス強化」の実験（不採用）でのみ、さらに 17 言語（pt, pl, nl, tr, uk, fa, sv-SE, cs, ta, sw, ca, hu, ro, el, bn, mn, ka）の dev 分割を学習に使った。
+  - 出典: Ardila et al., "Common Voice: A Massively-Multilingual Speech Corpus", LREC 2020.
+- **Zeroth-Korean**（Atlas Guide / Gridspace, OpenSLR SLR40）— ライセンス: **CC BY 4.0**
+  - OpenSLR からの取得が遅い（約 0.2 MB/s）ため、同じデータを Parquet 化した `kresnik/zeroth_korean`（revision `1fe937899f828af822293d05e086200946088bdf`）から取得。115 話者（性別情報なし）。
+- **話者埋め込み（分析専用）: microsoft/wavlm-base-plus-sv**（MIT License）— FLEURS の擬似話者の推定にのみ使用。学習・推論には使わない。
 - **知識蒸留の教師: OpenAI Whisper (base)** — https://huggingface.co/openai/whisper-base, **MIT License**
   - 学習時にローカル GPU で FLEURS train の窓ごとの言語確率を計算するのみ。ブラウザには配布しない。
-- 検討して使わなかったデータ: VoxLingua107（多話者だが配布元に接続できず、著者の Hugging Face 版のライセンス表記が CC BY-NC 4.0）、
-  Common Voice（CC0 だが Hugging Face で利用規約への同意が必要）。話者汎化の改善には有望（reports/SUMMARY.md §6）。
+- 検討して使わなかったデータ: VoxLingua107（多話者だが配布元に接続できず、著者の Hugging Face 版のライセンス表記が CC BY-NC 4.0）。
 - 環境音: 実録音は使わず、手続き的に合成（走行音・レール継ぎ目・チャイム・空調・有色雑音）と学習データ内のバブル雑音。
   実際のユーザー音声・Mitsubachi 内の音声は使用していない。
 
@@ -88,10 +106,26 @@ make eval-boundary             # 確定後のみ: test 合成データで境界�
 
 make web-install      # npm ci・WASM カーネルのビルド・ORT WASM 配置
 make web-models       # 学習済みモデルを web/public/models へ（推奨パラメータ付き index.json）
-make fixtures web-test   # Python ↔ TS パリティテスト（33 件）＋型検査
+make fixtures web-test   # Python ↔ TS パリティテスト（34 件）＋型検査
 make test             # Python テスト（13 件）
 make web-bench        # ヘッドレス Chromium で実行方式ベンチマーク → reports/browser/README.md
 make web-dev          # 検証 UI: http://localhost:5173/ , ベンチマーク: /bench.html
+```
+
+### 話者汎化版（2026-12-16）の再現
+
+```bash
+uv run python -m lid.fetch_extra                         # Common Voice 17.0（ミラー）と Zeroth-Korean の取得
+uv run python -m lid.prepare_spk                         # 話者を分離した train/dev/test → data/prepared/spk
+uv run python -m lid.speaker_embed                       # FLEURS の擬似話者（分析・話者均等化用, WavLM）
+uv run python -m lid.analyze_speakers                    # 従来モデルの原因分析 → reports/speaker/ANALYSIS.md の数値
+uv run python -m lid.synth --prepared data/prepared/spk --split dev --n 120 --seed 11 --out data/synth_spk   # 境界評価用（test は --split test --n 200 --seed 12）
+uv run python -m lid.sweep configs/sweep/spk_s1.yaml --post lid.post_spk   # Stage 1〜3c, final（各 yaml）
+uv run python -m lid.spk_report --prefix s --ref s1_all_spksqrt            # → reports/speaker/experiments.md
+uv run python -m lid.export --run runs/spk_final_s0
+uv run python -m lid.eval_decision --run runs/spk_final_s0 --lidw artifacts/spk_final_s0/model.lidw --save-raw
+uv run python -m lid.tune_decision --raw runs/spk_final_s0/dec_spk_dev_model_lidw.raw.npz --out reports/speaker/decision_policy.json
+bash scripts/final_test_spk.sh                           # 確定後のみ: 新 test の評価（1 回）
 ```
 
 学習の再開: `make resume RUN=<name>`（`runs/<name>/last.pt` から）。比較実験 `lid.sweep` は完了済みの run を飛ばし、途中のものは再開する。
@@ -105,6 +139,8 @@ make web-dev          # 検証 UI: http://localhost:5173/ , ベンチマーク: 
 ### テストデータの扱い
 - モデル選定・Early Stopping・ハイパーパラメータ・境界検出パラメータの調整は **dev のみ** で行う。
 - test（FLEURS test と test 由来の合成連続音声）は、構成を確定した後の最終報告にのみ使用する。
+- 話者汎化版では、話者を分離した新 test（`data/prepared/spk` の test と `data/synth_spk/test`）を同じ扱いにした。
+  `lid.eval_speaker` / `lid.eval_decision` は `--final` を付けないと test を評価しない。旧 FLEURS test は確認済みのため参考値のみ。
 - 量子化のキャリブレーションは学習データのみ。
 
 ## 特徴量（Python とブラウザで同一）

@@ -1,0 +1,23 @@
+# 話者汎化 Stage 3a: 学習方法を単独で検証する（拡張なし・全データ・話者 √ 均等化。基準は s2_noaug）
+#   - 知識蒸留: Whisper-base の窓ごとの言語事後確率（新 train で事前計算, 学習時のみ）α=0.8, T=2（従来と同じ）
+#   - 話者敵対的学習: プーリング後の表現 → GRL → 話者分類 MLP（256→256→話者数）。学習時のみで配布モデルには含まれない。
+#     話者はエントリ 3 個以上の 1,579 人（CV 1,016 / FLEURS 擬似話者 493 / Zeroth 70）。λ は 0→λ_max に漸増
+common:
+  data: data/prepared/spk
+  features: {n_mels: 24}
+  crop_sec: 8.0
+  crop_fill: pad
+  epochs: 16
+  patience: 99
+  samples_per_epoch: 24000
+  balance: speaker_sqrt
+  model: {arch: ds1d, stem: {ch: 64, k: 3, stride: 1}, kernel: 5, pool: stats,
+          blocks: [[64, 2, 1], [64, 1, 2], [96, 2, 1], [96, 1, 2], [128, 1, 4]]}
+  aug: {enabled: true, p_speed: 0.0, p_reverb: 0.0, p_filter: 0.0, p_noise: 0.0, p_babble: 0.0, p_gain: 0.0, p_clip: 0.0,
+        p_freq_warp: 0.0, spec_time_masks: 0, spec_freq_masks: 0, p_pitch: 0.0, p_formant: 0.0, p_tempo: 0.0, p_eq: 0.0}
+runs:
+  s3_kd: {teacher: "npz:teacher_whisper-base_train.npz", kd_alpha: 0.8, kd_temp: 2.0, note: "拡張なし + Whisper-base 蒸留"}
+  s3_grl01: {grl: {weight: 1.0, lambda: 0.1, min_entries: 3}, note: "拡張なし + 話者敵対的学習 λ=0.1"}
+  s3_grl03: {grl: {weight: 1.0, lambda: 0.3, min_entries: 3}, note: "拡張なし + 話者敵対的学習 λ=0.3"}
+  s3_grl10: {grl: {weight: 1.0, lambda: 1.0, min_entries: 3}, note: "拡張なし + 話者敵対的学習 λ=1.0"}
+  s3_unkextra: {data: data/prepared/spk2, note: "拡張なし + unknown クラスの学習言語を 6 → 23 言語に増やす（CV の 17 言語を学習のみに追加。dev/test は同一）"}

@@ -25,3 +25,11 @@ canvas { width: 100%; display: block; cursor: pointer; }
 table { border-collapse: collapse; background: #fff; font-size: 13px; min-width: 480px; }
 th, td { border-bottom: 1px solid #e1e5ea; padding: 4px 10px; text-align: left; font-variant-numeric: tabular-nums; }
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+
+.decision {
+  margin: 8px 0;
+  font-size: 1.05rem;
+}
+.decision .note {
+  margin-left: 8px;
+}

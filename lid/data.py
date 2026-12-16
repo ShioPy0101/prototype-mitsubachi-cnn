@@ -34,9 +34,14 @@ class TrainCrops(Dataset):
     """ランダムクロップ + 波形データ拡張。1 エポック = 各発話 × crops_per_utt。"""
 
     def __init__(self, prep: Prepared, crop_sec: float, aug: AugConfig, crops_per_utt: int = 2,
-                 seed: int = 0, noise_dir: str | None = None, teacher_npz: str | None = None, fill: str = "pad"):
+                 seed: int = 0, noise_dir: str | None = None, teacher_npz: str | None = None, fill: str = "pad",
+                 speakers: list | None = None):
         self.prep = prep
         self.items = [i for i, e in enumerate(prep.index) if e["label"] >= 0]
+        # 話者 ID（エントリの speaker、無ければ擬似話者）。話者単位の均等化と話者敵対的学習に使う
+        self.speakers = speakers if speakers is not None else [e.get("speaker") for e in prep.index]
+        names = sorted({str(self.speakers[i]) for i in self.items if self.speakers[i] is not None})
+        self.spk_index = {s: k for k, s in enumerate(names)}
         # fill=concat: 発話がクロップより短いとき、同じクラスの別発話を短い無音を挟んで連結する（放送の連続発話に近い）
         self.fill = fill
         self.by_label: dict[int, list[int]] = {}
@@ -59,10 +64,31 @@ class TrainCrops(Dataset):
     def sample_weights(self, mode: str) -> np.ndarray:
         """mode=lang_gender: (言語, 性別) ごとの合計重みを均等にし、さらにクラス間も均等にする。
         FLEURS は言語ごとに話者の性別比が大きく偏る（例: ja_jp train は女性 84%、dev/test は男性 89%）ため、
-        性別が言語の手がかりにならないようにする。"""
+        性別が言語の手がかりにならないようにする。
+        mode=speaker: クラス間・クラス内の言語間を均等にし、言語内では話者ごとの合計重みを均等にする（発話の多い話者に偏らない）。
+        mode=speaker_sqrt: 言語内の話者の重みを発話数の平方根に比例させる（均等化と発話数の中間）。
+        mode=lang: クラス間・言語間のみ均等（発話単位）。"""
         idx = [self.prep.index[i] for i in self.items]
         if mode == "none":
             w = np.ones(len(idx))
+        elif mode in ("speaker", "speaker_sqrt", "lang"):
+            spk = [str(self.speakers[i]) if self.speakers[i] is not None else f"utt{i}" for i in self.items]
+            n_spk: dict[str, int] = {}
+            for s in spk:
+                n_spk[s] = n_spk.get(s, 0) + 1
+            if mode == "speaker":
+                w0 = np.array([1.0 / n_spk[s] for s in spk])
+            elif mode == "speaker_sqrt":
+                w0 = np.array([1.0 / np.sqrt(n_spk[s]) for s in spk])
+            else:
+                w0 = np.ones(len(idx))
+            lang_tot: dict[str, float] = {}
+            for e, x in zip(idx, w0):
+                lang_tot[e["lang"]] = lang_tot.get(e["lang"], 0.0) + x
+            langs_per_class: dict[int, set] = {}
+            for e in idx:
+                langs_per_class.setdefault(e["label"], set()).add(e["lang"])
+            w = np.array([x / lang_tot[e["lang"]] / len(langs_per_class[e["label"]]) for e, x in zip(idx, w0)])
         else:
             groups: dict[tuple, int] = {}
             for e in idx:
@@ -89,8 +115,10 @@ class TrainCrops(Dataset):
     def _teacher_target(self, i: int, center: int) -> np.ndarray:
         bounds, start, length, prob = self.teacher
         a, b = bounds[i], bounds[i + 1]
-        if a == b:
-            return np.full(prob.shape[1], 1.0 / prob.shape[1], np.float32)
+        if a == b:  # 教師の窓が無いエントリ（後から追加した学習データ）は正解ラベルを 0.9 とした分布で代用する
+            p = np.full(prob.shape[1], 0.1 / (prob.shape[1] - 1), np.float32)
+            p[self.prep.index[i]["label"]] = 0.9
+            return np.log(p)
         st, ln = start[a:b], length[a:b]
         hit = (st <= center) & (center < st + ln)
         if not hit.any():
@@ -110,7 +138,9 @@ class TrainCrops(Dataset):
         # 重複抽出（復元抽出）でも同じクロップにならないよう、ワーカーの torch 乱数（シード固定）も混ぜる
         rng = np.random.default_rng((self.seed, self.epoch, k, int(torch.randint(0, 2**31 - 1, (1,)).item())))
         i = self.items[k % len(self.items)]
-        n = int(self.crop * 1.12)  # 速度変化の余裕分を長めに切る
+        a = self.aug.cfg
+        stretch = max(a.speed_range[1] if a.p_speed > 0 else 1.0, a.tempo_range[1] if a.p_tempo > 0 else 1.0)
+        n = int(self.crop * max(1.12, stretch + 0.03))  # 速度変化の余裕分を長めに切る
         x, s = self._random_crop(i, rng, n, with_start=True)
         tgt = self._teacher_target(i, s + min(n, len(x)) // 2) if self.teacher is not None else np.zeros(0, np.float32)
         if self.fill == "concat" and len(x) < n:
@@ -123,14 +153,17 @@ class TrainCrops(Dataset):
                 total += len(gap) + len(w)
             x = np.concatenate(parts)[:n]
         x = self.aug(x, rng, self.crop)
-        return torch.from_numpy(x), self.prep.index[i]["label"], torch.from_numpy(tgt)
+        s = self.speakers[i]
+        return torch.from_numpy(x), self.prep.index[i]["label"], torch.from_numpy(tgt), (self.spk_index[str(s)] if s is not None else -1)
 
 
-def fixed_crops(prep: Prepared, crop_sec: float, n_crops: int = 3, include_unlabeled: bool = False):
-    """評価用の決定的クロップ（発話内で等間隔に n_crops 箇所）。戻り値: waves (K, N), labels, utt_ids"""
+def fixed_crops(prep: Prepared, crop_sec: float, n_crops: int = 3, include_unlabeled: bool = False, indices=None):
+    """評価用の決定的クロップ（発話内で等間隔に n_crops 箇所）。戻り値: waves (K, N), labels, utt_ids
+    indices: 対象エントリの番号（None なら全エントリ）"""
     n = int(crop_sec * SR)
     waves, labels, utts = [], [], []
-    for i, e in enumerate(prep.index):
+    for i in (range(len(prep.index)) if indices is None else indices):
+        e = prep.index[i]
         if e["label"] < 0 and not include_unlabeled:
             continue
         L = e["length"]

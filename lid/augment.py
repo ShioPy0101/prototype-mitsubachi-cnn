@@ -34,6 +34,15 @@ class AugConfig:
     p_gain: float = 0.8
     gain_db_range: tuple[float, float] = (-25.0, 6.0)
     p_clip: float = 0.15
+    # 話者性の変換（話者汎化実験で追加。既定は無効）
+    p_pitch: float = 0.0          # ピッチシフト（フォルマント保持）。±pitch_semitones 半音の一様分布
+    pitch_semitones: float = 3.0
+    p_formant: float = 0.0        # フォルマント変換（ピッチ保持）。スペクトル包絡を周波数方向に formant_range 倍
+    formant_range: tuple[float, float] = (0.88, 1.12)
+    p_tempo: float = 0.0          # 発話速度の変更（ピッチ・フォルマント保持, 位相ボコーダ）
+    tempo_range: tuple[float, float] = (0.85, 1.15)
+    p_eq: float = 0.0             # 周波数特性の変化（滑らかなランダム EQ: ±eq_db の山谷 4 個 + 傾き）
+    eq_db: float = 9.0
     # 周波数軸の伸縮（VTLP 相当。話者の声道長の違いを模擬。train.py で特徴量に適用）
     p_freq_warp: float = 0.0
     warp_range: tuple[float, float] = (0.88, 1.12)
@@ -122,6 +131,97 @@ def change_speed(x: np.ndarray, factor: float) -> np.ndarray:
     return np.interp(pos, np.arange(len(x)), x).astype(np.float32)
 
 
+_WIN_CACHE: dict = {}
+
+
+def _win(n: int) -> np.ndarray:
+    if n not in _WIN_CACHE:
+        _WIN_CACHE[n] = (0.5 - 0.5 * np.cos(2 * np.pi * np.arange(n) / n)).astype(np.float32)
+    return _WIN_CACHE[n]
+
+
+def stft(x: np.ndarray, n_fft: int, hop: int) -> np.ndarray:
+    """(T, F) の複素スペクトログラム（周期 Hann, 両端 n_fft/2 反射パディング）。"""
+    xp = np.pad(x, (n_fft // 2, n_fft // 2 + hop), mode="reflect" if len(x) > n_fft else "constant")
+    fr = np.lib.stride_tricks.sliding_window_view(xp, n_fft)[::hop] * _win(n_fft)
+    return np.fft.rfft(fr, axis=1)
+
+
+def istft(S: np.ndarray, n_fft: int, hop: int, length: int) -> np.ndarray:
+    fr = np.fft.irfft(S, n_fft, axis=1).astype(np.float32) * _win(n_fft)
+    T = fr.shape[0]
+    R = n_fft // hop  # n_fft は hop の整数倍（重畳加算を R 本のずらした足し算で行う）
+    n = (T + R - 1) * hop
+    y = np.zeros(n, np.float32)
+    wsum = np.zeros(n, np.float32)
+    w2 = (_win(n_fft) ** 2).reshape(R, hop)
+    for r in range(R):
+        y[r * hop : r * hop + T * hop] += fr[:, r * hop : (r + 1) * hop].reshape(-1)
+        wsum[r * hop : r * hop + T * hop] += np.tile(w2[r], T)
+    y = y / np.maximum(wsum, 1e-3)
+    y = y[n_fft // 2 : n_fft // 2 + length]
+    return np.pad(y, (0, max(0, length - len(y)))).astype(np.float32)
+
+
+def time_stretch(x: np.ndarray, rate: float, n_fft: int = 512, hop: int = 128) -> np.ndarray:
+    """位相ボコーダによる伸縮（rate>1 で速く・短く）。ピッチとフォルマントは変えない。"""
+    S = stft(x, n_fft, hop)
+    S = np.vstack([S, np.zeros((1, S.shape[1]), S.dtype)])
+    t = np.arange(0, S.shape[0] - 1, rate)
+    t0 = np.floor(t).astype(int)
+    frac = (t - t0)[:, None]
+    mag = (1 - frac) * np.abs(S[t0]) + frac * np.abs(S[t0 + 1])
+    omega = 2 * np.pi * hop * np.arange(S.shape[1]) / n_fft
+    dphi = np.angle(S[t0 + 1]) - np.angle(S[t0]) - omega
+    dphi = dphi - 2 * np.pi * np.round(dphi / (2 * np.pi))
+    phase = np.angle(S[0]) + np.vstack([np.zeros((1, S.shape[1])), np.cumsum(omega + dphi, axis=0)[:-1]])
+    y = istft(mag * np.exp(1j * phase), n_fft, hop, int(round(len(x) / rate)))
+    return (y * (_rms(x) / (_rms(y) + 1e-9))).astype(np.float32)
+
+
+def formant_shift(x: np.ndarray, alpha: float, n_fft: int = 1024, hop: int = 256, lifter: int = 30,
+                  max_gain: float = 2.5) -> np.ndarray:
+    """スペクトル包絡（ケプストラム平滑化）を周波数方向に alpha 倍に伸縮する（alpha>1 でフォルマントが上がる）。
+    微細構造（ピッチ）と位相はそのまま。包絡の比を時間変化するフィルタとして掛ける。"""
+    S = stft(x, n_fft, hop)
+    logm = np.log(np.abs(S) + 1e-6)
+    c = np.fft.irfft(logm, n_fft, axis=1)
+    c[:, lifter:-lifter] = 0
+    env = np.fft.rfft(c, axis=1).real
+    F = env.shape[1]
+    src = np.clip(np.arange(F) / alpha, 0, F - 1)
+    i0 = np.floor(src).astype(int)
+    i1 = np.minimum(i0 + 1, F - 1)
+    w = src - i0
+    envw = env[:, i0] * (1 - w) + env[:, i1] * w
+    gain = np.exp(np.clip(envw - env, -max_gain, max_gain))
+    y = istft(S * gain, n_fft, hop, len(x))
+    return (y * (_rms(x) / (_rms(y) + 1e-9))).astype(np.float32)
+
+
+def pitch_shift(x: np.ndarray, semitones: float) -> np.ndarray:
+    """フォルマントを保ったピッチシフト: 伸縮（1/r 倍速）→ 再標本化（ピッチ・フォルマント r 倍, 長さを戻す）→ フォルマントを 1/r 倍に戻す。"""
+    r = 2.0 ** (semitones / 12.0)
+    y = time_stretch(x, 1.0 / r)
+    pos = np.arange(len(x)) * (len(y) / len(x))
+    y = np.interp(pos, np.arange(len(y)), y).astype(np.float32)
+    return formant_shift(y, 1.0 / r)
+
+
+def random_eq(x: np.ndarray, rng: np.random.Generator, max_db: float) -> np.ndarray:
+    """滑らかなランダム周波数特性（対数周波数上のガウス型の山谷 4 個 + 全体の傾き）を FFT 領域で掛ける。"""
+    n = len(x)
+    X = np.fft.rfft(x)
+    f = np.fft.rfftfreq(n, 1 / SR)
+    lf = np.log2(np.maximum(f, 50.0))
+    g_db = rng.uniform(-max_db / 2, max_db / 2) * (lf - lf.mean()) / (lf.max() - lf.min())
+    for _ in range(4):
+        c = rng.uniform(np.log2(100), np.log2(7000))
+        g_db += rng.uniform(-max_db, max_db) * np.exp(-0.5 * ((lf - c) / rng.uniform(0.3, 1.2)) ** 2)
+    y = np.fft.irfft(X * 10 ** (g_db / 20), n).astype(np.float32)
+    return (y * (_rms(x) / (_rms(y) + 1e-9))).astype(np.float32)
+
+
 class Augmenter:
     """bank=True の場合、環境音・RIR・フィルタ係数をワーカーごとに事前生成して再利用する（学習の高速化）。"""
 
@@ -184,6 +284,12 @@ class Augmenter:
         c = self.cfg
         if c.enabled and rng.random() < c.p_speed:
             x = change_speed(x, rng.uniform(*c.speed_range))
+        if c.enabled and rng.random() < c.p_tempo:
+            x = time_stretch(x, rng.uniform(*c.tempo_range))
+        if c.enabled and rng.random() < c.p_pitch:
+            x = pitch_shift(x, rng.uniform(-c.pitch_semitones, c.pitch_semitones))
+        if c.enabled and rng.random() < c.p_formant:
+            x = formant_shift(x, rng.uniform(*c.formant_range))
         if len(x) < out_len:
             x = np.pad(x, (0, out_len - len(x)))
         s = rng.integers(0, len(x) - out_len + 1)
@@ -210,6 +316,8 @@ class Augmenter:
             else:  # 構内放送スピーカー風の帯域制限
                 sos = butter(4, [rng.uniform(200, 400), rng.uniform(3000, 4500)], "bandpass", fs=SR, output="sos")
             x = sosfilt(sos, x).astype(np.float32)
+        if rng.random() < c.p_eq:
+            x = random_eq(x, rng, c.eq_db)
         if rng.random() < c.p_noise:
             x = self.add_noise(x, rng, rng.uniform(*c.snr_range))
         if rng.random() < c.p_gain:

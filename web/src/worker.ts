@@ -3,10 +3,11 @@
 import { Backend, createBackendFromSpec } from './infer/backend';
 import { analyze, ModelMeta } from './pipeline';
 import type { BoundaryParams } from './segment/boundary';
+import type { DecisionParams } from './segment/decision';
 
 export type WorkerRequest =
   | { type: 'init'; modelBase: string; assetBase: string; backend: string }
-  | { type: 'analyze'; id: number; wave: Float32Array; params: BoundaryParams };
+  | { type: 'analyze'; id: number; wave: Float32Array; params: BoundaryParams; decision?: DecisionParams };
 
 let backend: Backend | null = null;
 let meta: ModelMeta | null = null;
@@ -57,9 +58,9 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
       });
     } else if (msg.type === 'analyze') {
       if (!backend || !meta) throw new Error('model not initialized');
-      const { result, timings } = await analyze(msg.wave, meta, backend, msg.params);
+      const { result, timings, decisions } = await analyze(msg.wave, meta, backend, msg.params, undefined, msg.decision);
       const windows = result.windows.map((w) => ({ start: w.start, probs: w.probs ? Array.from(w.probs) : null, speech: w.speech }));
-      postMessage({ type: 'result', id: msg.id, result: { ...result, windows, speech: undefined }, speech: result.speech, timings });
+      postMessage({ type: 'result', id: msg.id, result: { ...result, windows, speech: undefined }, speech: result.speech, timings, decisions });
     }
   } catch (e) {
     postMessage({ type: 'error', error: String((e as Error)?.stack ?? e) });

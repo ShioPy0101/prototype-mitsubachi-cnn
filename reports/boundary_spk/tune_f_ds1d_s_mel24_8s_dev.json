@@ -1,0 +1,107 @@
+{
+ "model": "f_ds1d_s_mel24_8s",
+ "format": "int8",
+ "split": "dev",
+ "methods": {
+  "stream": {
+   "best": {
+    "params": {
+     "win_sec": 3.0,
+     "switch_penalty": 4.0,
+     "min_segment_sec": 4.0,
+     "conf_threshold": 0.0,
+     "min_speech_ratio": 0.2,
+     "hop_sec": 0.24
+    },
+    "objective": 0.5796,
+    "f1_1s_mean": 0.518,
+    "f1_2s_mean": 0.6412,
+    "clean_f1_1s": 0.5418,
+    "noisy_f1_1s": 0.4942,
+    "frame_acc_mean": 0.6904
+   },
+   "top5": [
+    {
+     "params": {
+      "win_sec": 3.0,
+      "switch_penalty": 4.0,
+      "min_segment_sec": 4.0,
+      "conf_threshold": 0.0,
+      "min_speech_ratio": 0.2,
+      "hop_sec": 0.24
+     },
+     "objective": 0.5796,
+     "f1_1s_mean": 0.518,
+     "f1_2s_mean": 0.6412,
+     "clean_f1_1s": 0.5418,
+     "noisy_f1_1s": 0.4942,
+     "frame_acc_mean": 0.6904
+    },
+    {
+     "params": {
+      "win_sec": 3.0,
+      "switch_penalty": 4.0,
+      "min_segment_sec": 2.0,
+      "conf_threshold": 0.0,
+      "min_speech_ratio": 0.2,
+      "hop_sec": 0.24
+     },
+     "objective": 0.577,
+     "f1_1s_mean": 0.5159,
+     "f1_2s_mean": 0.638,
+     "clean_f1_1s": 0.5369,
+     "noisy_f1_1s": 0.4949,
+     "frame_acc_mean": 0.6898
+    },
+    {
+     "params": {
+      "win_sec": 3.0,
+      "switch_penalty": 4.0,
+      "min_segment_sec": 4.0,
+      "conf_threshold": 0.5,
+      "min_speech_ratio": 0.2,
+      "hop_sec": 0.24
+     },
+     "objective": 0.5758,
+     "f1_1s_mean": 0.514,
+     "f1_2s_mean": 0.6377,
+     "clean_f1_1s": 0.5325,
+     "noisy_f1_1s": 0.4955,
+     "frame_acc_mean": 0.6903
+    },
+    {
+     "params": {
+      "win_sec": 2.0,
+      "switch_penalty": 6.0,
+      "min_segment_sec": 4.0,
+      "conf_threshold": 0.0,
+      "min_speech_ratio": 0.2,
+      "hop_sec": 0.24
+     },
+     "objective": 0.5736,
+     "f1_1s_mean": 0.4998,
+     "f1_2s_mean": 0.6473,
+     "clean_f1_1s": 0.5184,
+     "noisy_f1_1s": 0.4812,
+     "frame_acc_mean": 0.6764
+    },
+    {
+     "params": {
+      "win_sec": 3.0,
+      "switch_penalty": 4.0,
+      "min_segment_sec": 2.0,
+      "conf_threshold": 0.5,
+      "min_speech_ratio": 0.2,
+      "hop_sec": 0.24
+     },
+     "objective": 0.5722,
+     "f1_1s_mean": 0.5109,
+     "f1_2s_mean": 0.6335,
+     "clean_f1_1s": 0.5269,
+     "noisy_f1_1s": 0.4948,
+     "frame_acc_mean": 0.6892
+    }
+   ]
+  }
+ }
+}

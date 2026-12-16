@@ -1,0 +1,65 @@
+# spk + unknown クラス強化用の追加言語（train のみ。dev/test は spk と同一）。python -m lid.prepare_spk --config configs/data_spk2.yaml --name spk2
+# 話者を完全に分離した train / dev / test（python -m lid.prepare_spk）。データの出典は configs/data_extra.yaml と configs/data.yaml。
+targets: [ja_jp, en_us, cmn_hans_cn, ko_kr]
+unknown_train: [es_419, fr_fr, de_de, ru_ru, vi_vn, th_th]
+unknown_heldout: [yue_hant_hk, it_it, id_id, hi_in, ar_eg]
+# unknown クラス強化用（学習のみ）。configs/data_extra.yaml の x_* 言語
+unknown_extra: [x_pt, x_pl, x_nl, x_tr, x_uk, x_fa, x_sv_se, x_cs, x_ta, x_sw, x_ca, x_hu, x_ro, x_el, x_bn, x_mn, x_ka]
+
+# 話者 ID のハッシュで割り当てる割合（未知言語 heldout は dev/test に半分ずつ）
+split_fraction: {test: 0.2, dev: 0.15}
+
+fleurs:
+  prepared: data/prepared/full
+  splits: [train, dev]   # FLEURS test は確認済みのため使わない（参考比較のみ data/prepared/full を使う）
+
+common_voice:
+  root: data/raw/cv17
+  langs:
+    ja_jp: {splits: [train, dev, test]}
+    en_us: {splits: [dev, test]}
+    cmn_hans_cn: {splits: [train, dev, test]}
+    ko_kr: {splits: [train, dev, test, other]}
+    es_419: {splits: [dev]}
+    fr_fr: {splits: [dev]}
+    de_de: {splits: [dev]}
+    ru_ru: {splits: [dev]}
+    vi_vn: {splits: [train, dev, test, other]}
+    th_th: {splits: [dev]}
+    yue_hant_hk: {splits: [dev, test]}
+    it_it: {splits: [dev]}
+    id_id: {splits: [dev, test]}
+    hi_in: {splits: [dev, test]}
+    ar_eg: {splits: [dev]}
+    x_pt: {splits: [dev]}
+    x_pl: {splits: [dev]}
+    x_nl: {splits: [dev]}
+    x_tr: {splits: [dev]}
+    x_uk: {splits: [dev]}
+    x_fa: {splits: [dev]}
+    x_sv_se: {splits: [dev]}
+    x_cs: {splits: [dev]}
+    x_ta: {splits: [dev]}
+    x_sw: {splits: [dev]}
+    x_ca: {splits: [dev]}
+    x_hu: {splits: [dev]}
+    x_ro: {splits: [dev]}
+    x_el: {splits: [dev]}
+    x_bn: {splits: [dev]}
+    x_mn: {splits: [dev]}
+    x_ka: {splits: [dev]}
+
+zeroth:
+  root: data/raw/zeroth
+  lang: ko_kr
+
+limits:
+  # 話者セッション: 同じ話者の発話を連結して session_sec 秒ごとに 1 エントリ。話者ごとに cap_sec 秒まで
+  train: {session_sec: 20, cap_sec: 60, min_last_sec: 3, min_total_sec: 1.5}
+  extra: {session_sec: 20, cap_sec: 40, min_last_sec: 3, min_total_sec: 1.5, max_speakers: 150}
+  eval: {session_sec: 24, cap_sec: 48, min_last_sec: 8, min_total_sec: 6}
+  # 言語・分割・データ源ごとの最大話者数（null = 全員）。評価の計算量と言語間の釣り合いのため
+  max_speakers:
+    train: {targets: null, unknown_train: 300}
+    dev: {targets: 250, unknown_train: 40, unknown_heldout: 40}
+    test: {targets: 300, unknown_train: 40, unknown_heldout: 60}

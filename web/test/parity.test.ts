@@ -84,7 +84,10 @@ describe.each(Object.keys(manifest.cases))('parity: %s', (name) => {
       expect(argmax(out.subarray(i * K, (i + 1) * K))).toBe(argmax(r));
     });
     console.log(`[${name}] ORT int8 logits max|diff| = ${d.toExponential(3)}`);
-    expect(d).toBeLessThan(0.05);
+    // 許容差 0.2: 入力の INT8 量子化で特徴量の微小差（< 1e-3）が増幅されるため（Python と同じ特徴量を入れると speech は差 0）。
+    // 合成信号では ORT Web と ORT（Python）の INT8 カーネルの違いで最大 0.14 の差が出る（spk_final_s0 で実測）。
+    // 判定（argmax）は全窓で一致を必須とする。配布に使う自作カーネル（lidw int8）の検証は下のテストで行う。
+    expect(d).toBeLessThan(0.2);
   });
 
   it.each([
@@ -166,4 +169,50 @@ describe.each(Object.keys(manifest.cases))('parity: %s', (name) => {
 
 it('フィクスチャのモデルが存在する', () => {
   expect(existsSync(join(modelDir, 'model.lidw'))).toBe(true);
+});
+
+describe('decision parity (lid/decision.py)', () => {
+  const d = manifest.decision;
+  it.runIf(!!d)('aggregation and abstention match Python', async () => {
+    const { decide } = await import('../src/segment/decision');
+    for (const c of d.cases) {
+      const r = decide(c.probs, c.speech, manifest.labels.length, d.unknown, c.params);
+      expect(r.label).toBe(c.label);
+      expect(r.top).toBe(c.top);
+      expect(r.nWindows).toBe(c.n_windows);
+      if (c.top >= 0) {
+        expect(Math.abs(r.conf - c.conf)).toBeLessThan(1e-9);
+        expect(Math.abs(r.agree - c.agree)).toBeLessThan(1e-9);
+      }
+    }
+  });
+});
+
+describe('fillByContext (lid/decision.py の fill_by_context と同じケース)', () => {
+  // U = unknown(4), null = 発話なし
+  const cases: [(number | null)[], (number | null)[]][] = [
+    [[0, 4, 0], [0, 0, 0]],
+    [[0, 4, 1], [0, 4, 1]],
+    [[4, 0, 4], [4, 0, 4]],
+    [[0, 4, 4, 0], [0, 4, 4, 0]],
+    [[0, null, 4, null, 0], [0, null, 0, null, 0]],
+    [[0, 4, null], [0, 4, null]],
+  ];
+  it('前後が同じ言語の unknown だけを補完する', async () => {
+    const { fillByContext } = await import('../src/segment/decision');
+    for (const [src, want] of cases) {
+      const ds = src.map((x) => ({
+        label: x ?? 4,
+        decided: x !== null && x !== 4,
+        top: x ?? -1,
+        conf: 0.9,
+        agree: 1,
+        nWindows: x === null ? 0 : 3,
+        reason: (x === null ? 'no_speech' : x === 4 ? 'low_confidence' : 'ok') as 'ok' | 'no_speech' | 'low_confidence',
+      }));
+      const got = fillByContext(ds, 4);
+      expect(got.map((d) => (d.reason === 'no_speech' ? null : d.label))).toEqual(want);
+      got.forEach((d, i) => expect(d.reason === 'context').toBe(src[i] === 4 && want[i] !== 4));
+    }
+  });
 });

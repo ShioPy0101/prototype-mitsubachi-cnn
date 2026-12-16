@@ -45,6 +45,7 @@ def main(argv=None):
     ap.add_argument("--base", default="configs/train/base.yaml")
     ap.add_argument("--only", default=None)
     ap.add_argument("--dry", action="store_true", help="パラメータ数・MACs を表示するだけ")
+    ap.add_argument("--post", default=None, help="各 run の学習後に実行するモジュール（例: lid.eval_speaker。引数 --run runs/<name>）")
     args = ap.parse_args(argv)
     base = yaml.safe_load(Path(args.base).read_text())
     sweep = yaml.safe_load(Path(args.sweep).read_text())
@@ -64,6 +65,8 @@ def main(argv=None):
         run = Path("runs") / name
         if (run / "train_summary.json").exists():
             print(f"[skip] {name}")
+            if args.post:
+                subprocess.run([sys.executable, "-u", "-m", args.post, "--run", str(run)], check=False)
             continue
         cfg_path = Path("runs") / f"_{name}.yaml"
         cfg_path.parent.mkdir(exist_ok=True)
@@ -74,6 +77,9 @@ def main(argv=None):
         with open(Path("runs") / f"{name}.log", "a") as log:
             subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, check=False)
         cfg_path.unlink(missing_ok=True)
+        if args.post and (run / "train_summary.json").exists():
+            with open(Path("runs") / f"{name}.log", "a") as log:
+                subprocess.run([sys.executable, "-u", "-m", args.post, "--run", str(run)], stdout=log, stderr=subprocess.STDOUT, check=False)
 
 
 if __name__ == "__main__":

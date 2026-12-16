@@ -43,6 +43,28 @@ def apply_overrides(cfg: dict, sets: list[str]) -> dict:
     return cfg
 
 
+class GradReverse(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x, lam):
+        ctx.lam = lam
+        return x.view_as(x)
+
+    @staticmethod
+    def backward(ctx, g):
+        return -ctx.lam * g, None
+
+
+class SpeakerAdversary(nn.Module):
+    """話者敵対的学習のヘッド（Gradient Reversal Layer + 話者分類 MLP）。学習時のみ使い、best.pt のモデル本体には含めない。"""
+
+    def __init__(self, dim: int, n_speakers: int, hidden: int = 256):
+        super().__init__()
+        self.net = nn.Sequential(nn.Linear(dim, hidden), nn.ReLU(), nn.Linear(hidden, n_speakers))
+
+    def forward(self, emb, lam: float):
+        return self.net(GradReverse.apply(emb, lam))
+
+
 def spec_augment(x: torch.Tensor, aug: AugConfig) -> torch.Tensor:
     """SpecAugment（時間・周波数マスク）。x: (B, 1, M, T)。マスク値は 0（正規化後の平均）。"""
     B, _, M, T = x.shape
@@ -125,10 +147,20 @@ def main(argv=None):
     teacher_npz = None
     if teacher_spec and str(teacher_spec).startswith("npz:"):
         teacher_npz = str(data_root / str(teacher_spec)[4:])
+    from .eval_speaker import speaker_ids
+
     ds = TrainCrops(train, crop_sec, aug, crops_per_utt=int(cfg.get("crops_per_utt", 2)), seed=seed,
-                    noise_dir=cfg.get("noise_dir"), teacher_npz=teacher_npz, fill=cfg.get("crop_fill", "pad"))
+                    noise_dir=cfg.get("noise_dir"), teacher_npz=teacher_npz, fill=cfg.get("crop_fill", "pad"),
+                    speakers=speaker_ids(train, data_root, "train"))
+    if cfg.get("train_sources"):  # 学習に使うデータ源の限定（データ追加の効果を切り分ける比較用）
+        src = set(cfg["train_sources"])
+        ds.items = [i for i in ds.items if train.index[i].get("source", "fleurs") in src]
     balance = cfg.get("balance", "lang_gender")
-    sampler = torch.utils.data.WeightedRandomSampler(torch.as_tensor(ds.sample_weights(balance)), num_samples=len(ds),
+    # samples_per_epoch: 1 エポックのクロップ数（データ量が違う設定間で学習時間を揃える）。省略時は発話数 × crops_per_utt
+    n_samples = int(cfg.get("samples_per_epoch") or len(ds))
+    w = ds.sample_weights(balance)
+    w = np.tile(w[: len(ds.items)] / w[: len(ds.items)].sum(), len(ds) // len(ds.items))
+    sampler = torch.utils.data.WeightedRandomSampler(torch.as_tensor(w / w.sum()), num_samples=n_samples,
                                                      replacement=True, generator=torch.Generator().manual_seed(seed))
     dl = DataLoader(ds, batch_size=int(cfg["batch_size"]), sampler=sampler, num_workers=int(cfg.get("num_workers", 8)),
                     drop_last=True, persistent_workers=False, pin_memory=True)
@@ -159,7 +191,26 @@ def main(argv=None):
         t_feat = TorchLogMel(tf, device)
         print(f"teacher={trun} alpha={kd_alpha} T={kd_temp}")
 
-    opt = torch.optim.AdamW(model.parameters(), lr=float(cfg["lr"]), weight_decay=float(cfg.get("weight_decay", 0.01)))
+    # 話者敵対的学習（GRL）: grl: {weight, lambda, min_entries}。λ は DANN と同じく 0 → lambda へ漸増
+    grl_cfg = cfg.get("grl") or {}
+    adversary = None
+    if grl_cfg.get("weight", 0) > 0:
+        min_e = int(grl_cfg.get("min_entries", 2))
+        cnt: dict[int, int] = {}
+        for i in ds.items:
+            s_ = ds.speakers[i]
+            if s_ is not None:
+                cnt[ds.spk_index[str(s_)]] = cnt.get(ds.spk_index[str(s_)], 0) + 1
+        keep = sorted(k for k, c in cnt.items() if c >= min_e)
+        spk_map = torch.full((len(ds.spk_index) + 1,), -1, dtype=torch.long)
+        spk_map[torch.tensor(keep, dtype=torch.long)] = torch.arange(len(keep))
+        spk_map = spk_map.to(device)
+        with torch.no_grad():
+            dim = model.embed(torch.zeros(1, 1, fcfg.n_mels, frames, device=device)).shape[1]
+        adversary = SpeakerAdversary(dim, len(keep), int(grl_cfg.get("hidden", 256))).to(device)
+        print(f"GRL: speakers={len(keep)} weight={grl_cfg['weight']} lambda={grl_cfg.get('lambda', 1.0)}")
+    params = list(model.parameters()) + (list(adversary.parameters()) if adversary is not None else [])
+    opt = torch.optim.AdamW(params, lr=float(cfg["lr"]), weight_decay=float(cfg.get("weight_decay", 0.01)))
     epochs = int(cfg["epochs"])
     steps_per_epoch = len(dl)
     warmup = int(cfg.get("warmup_epochs", 1)) * steps_per_epoch
@@ -176,6 +227,8 @@ def main(argv=None):
     if args.resume:
         ck = torch.load(run / "last.pt", map_location=device, weights_only=False)
         model.load_state_dict(ck["model"])
+        if adversary is not None and "adversary" in ck:
+            adversary.load_state_dict(ck["adversary"])
         opt.load_state_dict(ck["opt"])
         sched.load_state_dict(ck["sched"])
         state = ck["state"]
@@ -188,7 +241,8 @@ def main(argv=None):
         ds.set_epoch(epoch)
         model.train()
         tot, n = 0.0, 0
-        for x, y, tlogp in dl:
+        adv_tot, adv_ok, adv_n = 0.0, 0, 0
+        for step_i, (x, y, tlogp, spk) in enumerate(dl):
             x = x.to(device, non_blocking=True)
             y = y.to(device, non_blocking=True)
             with torch.no_grad():
@@ -197,7 +251,11 @@ def main(argv=None):
                     if aug.p_freq_warp > 0:
                         f = freq_warp(f, aug)
                     f = spec_augment(f, aug)
-            out = model(f)
+            if adversary is not None:
+                emb = model.embed(f)
+                out = model.fc(model.drop(emb)) if model.hidden is None else model.fc(torch.relu(model.hidden(model.drop(emb))))
+            else:
+                out = model(f)
             loss = crit(out, y)
             tl = None
             if teacher is not None:
@@ -209,6 +267,19 @@ def main(argv=None):
                 kd = nn.functional.kl_div(nn.functional.log_softmax(out / kd_temp, 1), nn.functional.softmax(tl / kd_temp, 1),
                                           reduction="batchmean") * kd_temp**2
                 loss = (1 - kd_alpha) * loss + kd_alpha * kd
+            if adversary is not None:
+                p_ = (epoch + step_i / steps_per_epoch) / epochs
+                lam = float(grl_cfg.get("lambda", 1.0)) * (2.0 / (1.0 + math.exp(-10 * p_)) - 1.0)
+                tgt_spk = spk_map[spk.to(device).clamp(min=0)]
+                tgt_spk = torch.where(spk.to(device) >= 0, tgt_spk, torch.full_like(tgt_spk, -1))
+                valid = tgt_spk >= 0
+                if valid.any():
+                    sl = adversary(emb[valid], lam)
+                    adv = nn.functional.cross_entropy(sl, tgt_spk[valid])
+                    loss = loss + float(grl_cfg["weight"]) * adv
+                    adv_tot += adv.item() * int(valid.sum())
+                    adv_ok += int((sl.argmax(1) == tgt_spk[valid]).sum())
+                    adv_n += int(valid.sum())
             opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
@@ -220,6 +291,8 @@ def main(argv=None):
         state["epoch"] = epoch + 1
         rec = {"epoch": epoch + 1, "loss": round(tot / max(1, n), 4), "val_acc": rep["accuracy"],
                "val_macro_f1": rep["macro_f1"], "lr": opt.param_groups[0]["lr"], "sec": round(time.time() - t0, 1)}
+        if adversary is not None and adv_n:
+            rec.update(adv_loss=round(adv_tot / adv_n, 4), adv_acc=round(adv_ok / adv_n, 4))
         state["history"].append(rec)
         improved = rep["macro_f1"] > state["best"]
         if improved:
@@ -228,8 +301,11 @@ def main(argv=None):
                         "val": rep}, run / "best.pt")
         else:
             state["bad"] += 1
-        torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(),
-                    "state": state, "torch_rng": torch.get_rng_state()}, run / "last.pt")
+        ck_last = {"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(),
+                   "state": state, "torch_rng": torch.get_rng_state()}
+        if adversary is not None:
+            ck_last["adversary"] = adversary.state_dict()
+        torch.save(ck_last, run / "last.pt")
         print(json.dumps(rec), "*" if improved else "")
         if state["bad"] >= patience:
             print(f"early stop at epoch {epoch + 1} (best {state['best_epoch']})")

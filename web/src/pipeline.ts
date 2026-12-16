@@ -4,12 +4,19 @@ import { FeatureConfig, LogMelExtractor, frameEnergyDb, sliceFrames } from './ds
 import { BoundaryParams, SegmentResult, framesForSec, segmentAudio } from './segment/boundary';
 import { StreamRunner } from './infer/stream';
 import { softmax } from './infer/lidw';
+import { DEFAULT_DECISION, Decision, DecisionParams, decideRange, fillByContext } from './segment/decision';
 
 export interface ModelMeta {
   name: string;
   labels: string[];
   features: FeatureConfig;
   frames: number; // 窓のフレーム数（学習時の入力長）
+}
+
+/** 音声全体と各区間の言語判定（unknown = 判定保留・対象外の言語） */
+export interface Decisions {
+  audio: Decision;
+  segments: Decision[];
 }
 
 export interface Timings {
@@ -27,7 +34,8 @@ export async function analyze(
   backend: Backend,
   params: BoundaryParams,
   now: () => number = () => performance.now(),
-): Promise<{ result: SegmentResult; timings: Timings }> {
+  decision: DecisionParams = DEFAULT_DECISION,
+): Promise<{ result: SegmentResult; timings: Timings; decisions: Decisions }> {
   const t0 = now();
   const minSamples = (meta.frames - 1) * meta.features.hop_length + meta.features.win_length;
   if (wave.length < minSamples) {
@@ -76,11 +84,22 @@ export async function analyze(
     };
   }
   const result = await segmentAudio(db, feats.frames, win, meta.labels.length, classify, params, rangeProbs);
+  // 音声区間の言語判定: 音声全体と、検出した区間ごとに窓を集約する（確定できなければ unknown）
+  const K = meta.labels.length;
+  const unk = meta.labels.indexOf('unknown');
+  const decisions: Decisions = {
+    audio: decideRange(result.windows, win, 0, feats.frames, K, unk, decision),
+    segments: fillByContext(
+      result.segments.map((sg) => decideRange(result.windows, win, sg.start, sg.end, K, unk, decision)),
+      unk,
+    ),
+  };
   const t2 = now();
   const audioSec = wave.length / meta.features.sample_rate;
   const totalMs = t2 - t0;
   return {
     result,
+    decisions,
     timings: {
       featureMs: t1 - t0,
       inferMs,

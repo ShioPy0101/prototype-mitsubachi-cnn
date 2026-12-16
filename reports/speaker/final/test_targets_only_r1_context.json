@@ -1,0 +1,60 @@
+{
+ "source": "runs/spk_final_s0/dec_spk_test_model_lidw.raw.npz",
+ "policy": "reports/speaker/decision_policy_targets_only_r1.json",
+ "targets_only": true,
+ "context_fill": true,
+ "params": {
+  "method": "mean",
+  "threshold": 0.64,
+  "min_agree": 0.0,
+  "min_windows": 1,
+  "min_speech": 0.5,
+  "tiers": [
+   [
+    1,
+    0.64
+   ],
+   [
+    4,
+    0.6
+   ],
+   [
+    15,
+    0.4
+   ]
+  ]
+ },
+ "mean_coverage": 0.8675,
+ "conditions": {
+  "seg5s_win3s": {
+   "coverage": 0.8665338645418327,
+   "risk": 0.017624521072796936,
+   "n_decided": 1305,
+   "n_wrong": 23
+  },
+  "seg10s_win3s": {
+   "coverage": 0.9109274563820018,
+   "risk": 0.0020161290322580645,
+   "n_decided": 992,
+   "n_wrong": 2
+  },
+  "seg20s_win3s": {
+   "coverage": 0.9879227053140096,
+   "risk": 0.004889975550122249,
+   "n_decided": 409,
+   "n_wrong": 2
+  },
+  "gapped10s_win3s": {
+   "coverage": 0.8218549127640037,
+   "risk": 0.012290502793296089,
+   "n_decided": 895,
+   "n_wrong": 11
+  },
+  "seg10s_snr10_win3s": {
+   "coverage": 0.7502295684113865,
+   "risk": 0.006119951040391677,
+   "n_decided": 817,
+   "n_wrong": 5
+  }
+ }
+}

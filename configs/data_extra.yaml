@@ -1,0 +1,57 @@
+# 話者汎化のための追加データ（商用利用可能なもののみ）。取得: python -m lid.fetch_extra
+#
+# Common Voice 17.0（Mozilla, CC0-1.0）
+#   公式配布は 2025-10 に Mozilla Data Collective へ移り、HF の公式リポジトリ（mozilla-foundation/common_voice_17_0）は空になった。
+#   CC0 のため再配布が許されており、同じ 17.0 の音声と TSV をそのまま再配布しているミラー fsicoli/common_voice_17_0 を
+#   リビジョン固定で使う。client_id（話者のハッシュ）で話者単位に分割する。話者の特定は試みない（Mozilla の利用条件に準拠）。
+common_voice:
+  dataset: fsicoli/common_voice_17_0
+  revision: 8262c16bf297c87a9cd88c51997c4758ed7a8ba2
+  license: CC0-1.0
+  # 言語（FLEURS 名: CV 名）と取得する CV 分割。CV の分割は話者で分かれているが、ここでは全分割をまとめて話者単位に再分割する
+  langs:
+    ja_jp: {cv: ja, splits: [train, dev, test]}
+    en_us: {cv: en, splits: [dev, test]}          # train は 45 GB のため dev/test のみ（話者数は十分）
+    cmn_hans_cn: {cv: zh-CN, splits: [train, dev, test]}
+    ko_kr: {cv: ko, splits: [train, dev, test, other]}  # ko は validated が少ないため other（未検証）も使う
+    # unknown（学習用）
+    es_419: {cv: es, splits: [dev]}
+    fr_fr: {cv: fr, splits: [dev]}
+    de_de: {cv: de, splits: [dev]}
+    ru_ru: {cv: ru, splits: [dev]}
+    vi_vn: {cv: vi, splits: [train, dev, test, other]}
+    th_th: {cv: th, splits: [dev]}
+    # 学習に使わない未知言語（評価のみ）
+    yue_hant_hk: {cv: yue, splits: [dev, test]}
+    it_it: {cv: it, splits: [dev]}
+    id_id: {cv: id, splits: [dev, test]}
+    hi_in: {cv: hi, splits: [dev, test]}
+    ar_eg: {cv: ar, splits: [dev]}
+    # unknown クラス強化用（学習のみ。dev/test には入れない）。未知言語の評価（heldout: yue/it/id/hi/ar）と
+    # 同じ言語は含めない。ヒンディー語と話し言葉がほぼ同じウルドゥー語は除外した
+    x_pt: {cv: pt, splits: [dev]}
+    x_pl: {cv: pl, splits: [dev]}
+    x_nl: {cv: nl, splits: [dev]}
+    x_tr: {cv: tr, splits: [dev]}
+    x_uk: {cv: uk, splits: [dev]}
+    x_fa: {cv: fa, splits: [dev]}
+    x_sv_se: {cv: sv-SE, splits: [dev]}
+    x_cs: {cv: cs, splits: [dev]}
+    x_ta: {cv: ta, splits: [dev]}
+    x_sw: {cv: sw, splits: [dev]}
+    x_ca: {cv: ca, splits: [dev]}
+    x_hu: {cv: hu, splits: [dev]}
+    x_ro: {cv: ro, splits: [dev]}
+    x_el: {cv: el, splits: [dev]}
+    x_bn: {cv: bn, splits: [dev]}
+    x_mn: {cv: mn, splits: [dev]}
+    x_ka: {cv: ka, splits: [dev]}
+
+# Zeroth-Korean（Atlas Guide / Gridspace, CC BY 4.0, OpenSLR SLR40）: 115 話者（train 105 / test 10）
+#   OpenSLR 配布元はこの環境から約 0.2 MB/s（10 GB で約 14 時間）のため、同じデータを Parquet 化した HF 版を使う（2.9 GB）。
+#   HF 版には性別がない（話者 ID はある）
+zeroth:
+  dataset: kresnik/zeroth_korean
+  revision: 1fe937899f828af822293d05e086200946088bdf
+  license: CC-BY-4.0
+  origin: https://www.openslr.org/40/

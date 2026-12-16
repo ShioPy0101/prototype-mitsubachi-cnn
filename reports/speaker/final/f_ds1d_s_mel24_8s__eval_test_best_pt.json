@@ -1,0 +1,1345 @@
+{
+ "run": "f_ds1d_s_mel24_8s",
+ "backend": "best.pt",
+ "split": "test",
+ "train_crop_sec": 8.0,
+ "lengths": {
+  "1s": {
+   "crop": {
+    "accuracy": 0.5328,
+    "macro_f1": 0.5091,
+    "per_class": {
+     "ja_jp": {
+      "precision": 0.6356,
+      "recall": 0.3729,
+      "f1": 0.47,
+      "support": 1904
+     },
+     "en_us": {
+      "precision": 0.5406,
+      "recall": 0.4206,
+      "f1": 0.4731,
+      "support": 1410
+     },
+     "cmn_hans_cn": {
+      "precision": 0.6655,
+      "recall": 0.6653,
+      "f1": 0.6654,
+      "support": 2835
+     },
+     "ko_kr": {
+      "precision": 0.4303,
+      "recall": 0.5355,
+      "f1": 0.4772,
+      "support": 1141
+     },
+     "unknown": {
+      "precision": 0.3762,
+      "recall": 0.591,
+      "f1": 0.4598,
+      "support": 1440
+     }
+    },
+    "confusion": [
+     [
+      710,
+      102,
+      339,
+      263,
+      490
+     ],
+     [
+      67,
+      593,
+      263,
+      151,
+      336
+     ],
+     [
+      126,
+      201,
+      1886,
+      252,
+      370
+     ],
+     [
+      94,
+      53,
+      168,
+      611,
+      215
+     ],
+     [
+      120,
+      148,
+      178,
+      143,
+      851
+     ]
+    ],
+    "labels": [
+     "ja_jp",
+     "en_us",
+     "cmn_hans_cn",
+     "ko_kr",
+     "unknown"
+    ],
+    "n": 8730
+   },
+   "utterance": {
+    "accuracy": 0.6626,
+    "macro_f1": 0.641,
+    "per_class": {
+     "ja_jp": {
+      "precision": 0.8806,
+      "recall": 0.4538,
+      "f1": 0.599,
+      "support": 650
+     },
+     "en_us": {
+      "precision": 0.8055,
+      "recall": 0.4601,
+      "f1": 0.5856,
+      "support": 576
+     },
+     "cmn_hans_cn": {
+      "precision": 0.7767,
+      "recall": 0.8317,
+      "f1": 0.8033,
+      "support": 945
+     },
+     "ko_kr": {
+      "precision": 0.6172,
+      "recall": 0.6772,
+      "f1": 0.6458,
+      "support": 381
+     },
+     "unknown": {
+      "precision": 0.4318,
+      "recall": 0.8438,
+      "f1": 0.5712,
+      "support": 480
+     }
+    },
+    "confusion": [
+     [
+      295,
+      10,
+      85,
+      54,
+      206
+     ],
+     [
+      15,
+      265,
+      77,
+      50,
+      169
+     ],
+     [
+      6,
+      28,
+      786,
+      37,
+      88
+     ],
+     [
+      11,
+      8,
+      34,
+      258,
+      70
+     ],
+     [
+      8,
+      18,
+      30,
+      19,
+      405
+     ]
+    ],
+    "labels": [
+     "ja_jp",
+     "en_us",
+     "cmn_hans_cn",
+     "ko_kr",
+     "unknown"
+    ],
+    "n": 3032
+   },
+   "rejection": [
+    {
+     "threshold": 0.0,
+     "reject_rate": 0.0,
+     "accepted_accuracy": 0.5328
+    },
+    {
+     "threshold": 0.4,
+     "reject_rate": 0.0203,
+     "accepted_accuracy": 0.5393
+    },
+    {
+     "threshold": 0.5,
+     "reject_rate": 0.0786,
+     "accepted_accuracy": 0.5536
+    },
+    {
+     "threshold": 0.6,
+     "reject_rate": 0.1746,
+     "accepted_accuracy": 0.5738
+    },
+    {
+     "threshold": 0.7,
+     "reject_rate": 0.2699,
+     "accepted_accuracy": 0.599
+    },
+    {
+     "threshold": 0.8,
+     "reject_rate": 0.3711,
+     "accepted_accuracy": 0.6268
+    },
+    {
+     "threshold": 0.9,
+     "reject_rate": 0.5085,
+     "accepted_accuracy": 0.6686
+    }
+   ],
+   "heldout": [
+    {
+     "threshold": 0.0,
+     "misclassified_as_target": 0.47
+    },
+    {
+     "threshold": 0.4,
+     "misclassified_as_target": 0.4589
+    },
+    {
+     "threshold": 0.5,
+     "misclassified_as_target": 0.415
+    },
+    {
+     "threshold": 0.6,
+     "misclassified_as_target": 0.3494
+    },
+    {
+     "threshold": 0.7,
+     "misclassified_as_target": 0.2906
+    },
+    {
+     "threshold": 0.8,
+     "misclassified_as_target": 0.2322
+    },
+    {
+     "threshold": 0.9,
+     "misclassified_as_target": 0.165
+    }
+   ],
+   "heldout_n": 1800,
+   "noisy": {},
+   "by_lang_gender": {
+    "cmn_hans_cn/FEMALE": {
+     "n": 849,
+     "accuracy": 0.6761
+    },
+    "cmn_hans_cn/MALE": {
+     "n": 1986,
+     "accuracy": 0.6606
+    },
+    "de_de/MALE": {
+     "n": 240,
+     "accuracy": 0.6917
+    },
+    "en_us/FEMALE": {
+     "n": 705,
+     "accuracy": 0.3333
+    },
+    "en_us/MALE": {
+     "n": 705,
+     "accuracy": 0.5078
+    },
+    "es_419/FEMALE": {
+     "n": 75,
+     "accuracy": 0.6667
+    },
+    "es_419/MALE": {
+     "n": 165,
+     "accuracy": 0.7212
+    },
+    "fr_fr/FEMALE": {
+     "n": 57,
+     "accuracy": 0.3158
+    },
+    "fr_fr/MALE": {
+     "n": 183,
+     "accuracy": 0.4863
+    },
+    "ja_jp/FEMALE": {
+     "n": 191,
+     "accuracy": 0.1204
+    },
+    "ja_jp/MALE": {
+     "n": 1713,
+     "accuracy": 0.4011
+    },
+    "ko_kr/FEMALE": {
+     "n": 357,
+     "accuracy": 0.5546
+    },
+    "ko_kr/MALE": {
+     "n": 784,
+     "accuracy": 0.5268
+    },
+    "ru_ru/FEMALE": {
+     "n": 141,
+     "accuracy": 0.7305
+    },
+    "ru_ru/MALE": {
+     "n": 99,
+     "accuracy": 0.6768
+    },
+    "th_th/FEMALE": {
+     "n": 240,
+     "accuracy": 0.5542
+    },
+    "vi_vn/MALE": {
+     "n": 240,
+     "accuracy": 0.4417
+    }
+   }
+  },
+  "2s": {
+   "crop": {
+    "accuracy": 0.6778,
+    "macro_f1": 0.6578,
+    "per_class": {
+     "ja_jp": {
+      "precision": 0.8321,
+      "recall": 0.4876,
+      "f1": 0.6149,
+      "support": 1850
+     },
+     "en_us": {
+      "precision": 0.6679,
+      "recall": 0.5932,
+      "f1": 0.6284,
+      "support": 1244
+     },
+     "cmn_hans_cn": {
+      "precision": 0.82,
+      "recall": 0.7841,
+      "f1": 0.8017,
+      "support": 2835
+     },
+     "ko_kr": {
+      "precision": 0.613,
+      "recall": 0.7048,
+      "f1": 0.6557,
+      "support": 1135
+     },
+     "unknown": {
+      "precision": 0.4784,
+      "recall": 0.7646,
+      "f1": 0.5886,
+      "support": 1436
+     }
+    },
+    "confusion": [
+     [
+      902,
+      77,
+      197,
+      193,
+      481
+     ],
+     [
+      28,
+      738,
+      136,
+      73,
+      269
+     ],
+     [
+      43,
+      147,
+      2223,
+      147,
+      275
+     ],
+     [
+      55,
+      24,
+      84,
+      800,
+      172
+     ],
+     [
+      56,
+      119,
+      71,
+      92,
+      1098
+     ]
+    ],
+    "labels": [
+     "ja_jp",
+     "en_us",
+     "cmn_hans_cn",
+     "ko_kr",
+     "unknown"
+    ],
+    "n": 8500
+   },
+   "utterance": {
+    "accuracy": 0.7582,
+    "macro_f1": 0.7436,
+    "per_class": {
+     "ja_jp": {
+      "precision": 0.9315,
+      "recall": 0.5862,
+      "f1": 0.7195,
+      "support": 650
+     },
+     "en_us": {
+      "precision": 0.8778,
+      "recall": 0.5486,
+      "f1": 0.6752,
+      "support": 576
+     },
+     "cmn_hans_cn": {
+      "precision": 0.876,
+      "recall": 0.8974,
+      "f1": 0.8866,
+      "support": 945
+     },
+     "ko_kr": {
+      "precision": 0.7572,
+      "recall": 0.8268,
+      "f1": 0.7905,
+      "support": 381
+     },
+     "unknown": {
+      "precision": 0.4994,
+      "recall": 0.9146,
+      "f1": 0.6461,
+      "support": 480
+     }
+    },
+    "confusion": [
+     [
+      381,
+      12,
+      49,
+      39,
+      169
+     ],
+     [
+      12,
+      316,
+      51,
+      31,
+      166
+     ],
+     [
+      1,
+      19,
+      848,
+      19,
+      58
+     ],
+     [
+      8,
+      0,
+      11,
+      315,
+      47
+     ],
+     [
+      7,
+      13,
+      9,
+      12,
+      439
+     ]
+    ],
+    "labels": [
+     "ja_jp",
+     "en_us",
+     "cmn_hans_cn",
+     "ko_kr",
+     "unknown"
+    ],
+    "n": 3032
+   },
+   "rejection": [
+    {
+     "threshold": 0.0,
+     "reject_rate": 0.0,
+     "accepted_accuracy": 0.6778
+    },
+    {
+     "threshold": 0.4,
+     "reject_rate": 0.0281,
+     "accepted_accuracy": 0.6891
+    },
+    {
+     "threshold": 0.5,
+     "reject_rate": 0.0965,
+     "accepted_accuracy": 0.7105
+    },
+    {
+     "threshold": 0.6,
+     "reject_rate": 0.1986,
+     "accepted_accuracy": 0.7435
+    },
+    {
+     "threshold": 0.7,
+     "reject_rate": 0.2948,
+     "accepted_accuracy": 0.7756
+    },
+    {
+     "threshold": 0.8,
+     "reject_rate": 0.4019,
+     "accepted_accuracy": 0.8096
+    },
+    {
+     "threshold": 0.9,
+     "reject_rate": 0.542,
+     "accepted_accuracy": 0.86
+    }
+   ],
+   "heldout": [
+    {
+     "threshold": 0.0,
+     "misclassified_as_target": 0.3422
+    },
+    {
+     "threshold": 0.4,
+     "misclassified_as_target": 0.3217
+    },
+    {
+     "threshold": 0.5,
+     "misclassified_as_target": 0.2794
+    },
+    {
+     "threshold": 0.6,
+     "misclassified_as_target": 0.2261
+    },
+    {
+     "threshold": 0.7,
+     "misclassified_as_target": 0.1706
+    },
+    {
+     "threshold": 0.8,
+     "misclassified_as_target": 0.1139
+    },
+    {
+     "threshold": 0.9,
+     "misclassified_as_target": 0.0661
+    }
+   ],
+   "heldout_n": 1800,
+   "noisy": {},
+   "by_lang_gender": {
+    "cmn_hans_cn/FEMALE": {
+     "n": 849,
+     "accuracy": 0.8092
+    },
+    "cmn_hans_cn/MALE": {
+     "n": 1986,
+     "accuracy": 0.7734
+    },
+    "de_de/MALE": {
+     "n": 240,
+     "accuracy": 0.8667
+    },
+    "en_us/FEMALE": {
+     "n": 539,
+     "accuracy": 0.4286
+    },
+    "en_us/MALE": {
+     "n": 705,
+     "accuracy": 0.7191
+    },
+    "es_419/FEMALE": {
+     "n": 75,
+     "accuracy": 0.84
+    },
+    "es_419/MALE": {
+     "n": 165,
+     "accuracy": 0.9212
+    },
+    "fr_fr/FEMALE": {
+     "n": 53,
+     "accuracy": 0.6604
+    },
+    "fr_fr/MALE": {
+     "n": 183,
+     "accuracy": 0.5792
+    },
+    "ja_jp/FEMALE": {
+     "n": 137,
+     "accuracy": 0.1679
+    },
+    "ja_jp/MALE": {
+     "n": 1713,
+     "accuracy": 0.5131
+    },
+    "ko_kr/FEMALE": {
+     "n": 357,
+     "accuracy": 0.7507
+    },
+    "ko_kr/MALE": {
+     "n": 778,
+     "accuracy": 0.6838
+    },
+    "ru_ru/FEMALE": {
+     "n": 141,
+     "accuracy": 0.8652
+    },
+    "ru_ru/MALE": {
+     "n": 99,
+     "accuracy": 0.8384
+    },
+    "th_th/FEMALE": {
+     "n": 240,
+     "accuracy": 0.6917
+    },
+    "vi_vn/MALE": {
+     "n": 240,
+     "accuracy": 0.6792
+    }
+   }
+  },
+  "3s": {
+   "crop": {
+    "accuracy": 0.7538,
+    "macro_f1": 0.7363,
+    "per_class": {
+     "ja_jp": {
+      "precision": 0.9127,
+      "recall": 0.5883,
+      "f1": 0.7154,
+      "support": 1812
+     },
+     "en_us": {
+      "precision": 0.7252,
+      "recall": 0.6437,
+      "f1": 0.682,
+      "support": 1148
+     },
+     "cmn_hans_cn": {
+      "precision": 0.8773,
+      "recall": 0.8447,
+      "f1": 0.8607,
+      "support": 2801
+     },
+     "ko_kr": {
+      "precision": 0.7307,
+      "recall": 0.7954,
+      "f1": 0.7617,
+      "support": 1129
+     },
+     "unknown": {
+      "precision": 0.5454,
+      "recall": 0.8405,
+      "f1": 0.6616,
+      "support": 1436
+     }
+    },
+    "confusion": [
+     [
+      1066,
+      44,
+      143,
+      128,
+      431
+     ],
+     [
+      11,
+      739,
+      99,
+      46,
+      253
+     ],
+     [
+      23,
+      113,
+      2366,
+      98,
+      201
+     ],
+     [
+      38,
+      26,
+      46,
+      898,
+      121
+     ],
+     [
+      30,
+      97,
+      43,
+      59,
+      1207
+     ]
+    ],
+    "labels": [
+     "ja_jp",
+     "en_us",
+     "cmn_hans_cn",
+     "ko_kr",
+     "unknown"
+    ],
+    "n": 8326
+   },
+   "utterance": {
+    "accuracy": 0.785,
+    "macro_f1": 0.7731,
+    "per_class": {
+     "ja_jp": {
+      "precision": 0.958,
+      "recall": 0.6662,
+      "f1": 0.7858,
+      "support": 650
+     },
+     "en_us": {
+      "precision": 0.8743,
+      "recall": 0.5556,
+      "f1": 0.6794,
+      "support": 576
+     },
+     "cmn_hans_cn": {
+      "precision": 0.8782,
+      "recall": 0.9005,
+      "f1": 0.8892,
+      "support": 945
+     },
+     "ko_kr": {
+      "precision": 0.7962,
+      "recall": 0.8714,
+      "f1": 0.8321,
+      "support": 381
+     },
+     "unknown": {
+      "precision": 0.5362,
+      "recall": 0.925,
+      "f1": 0.6789,
+      "support": 480
+     }
+    },
+    "confusion": [
+     [
+      433,
+      3,
+      48,
+      26,
+      140
+     ],
+     [
+      8,
+      320,
+      53,
+      29,
+      166
+     ],
+     [
+      1,
+      22,
+      851,
+      22,
+      49
+     ],
+     [
+      6,
+      4,
+      10,
+      332,
+      29
+     ],
+     [
+      4,
+      17,
+      7,
+      8,
+      444
+     ]
+    ],
+    "labels": [
+     "ja_jp",
+     "en_us",
+     "cmn_hans_cn",
+     "ko_kr",
+     "unknown"
+    ],
+    "n": 3032
+   },
+   "rejection": [
+    {
+     "threshold": 0.0,
+     "reject_rate": 0.0,
+     "accepted_accuracy": 0.7538
+    },
+    {
+     "threshold": 0.4,
+     "reject_rate": 0.0264,
+     "accepted_accuracy": 0.7651
+    },
+    {
+     "threshold": 0.5,
+     "reject_rate": 0.099,
+     "accepted_accuracy": 0.7907
+    },
+    {
+     "threshold": 0.6,
+     "reject_rate": 0.1936,
+     "accepted_accuracy": 0.8241
+    },
+    {
+     "threshold": 0.7,
+     "reject_rate": 0.2914,
+     "accepted_accuracy": 0.8549
+    },
+    {
+     "threshold": 0.8,
+     "reject_rate": 0.4058,
+     "accepted_accuracy": 0.889
+    },
+    {
+     "threshold": 0.9,
+     "reject_rate": 0.5482,
+     "accepted_accuracy": 0.924
+    }
+   ],
+   "heldout": [
+    {
+     "threshold": 0.0,
+     "misclassified_as_target": 0.2472
+    },
+    {
+     "threshold": 0.4,
+     "misclassified_as_target": 0.2367
+    },
+    {
+     "threshold": 0.5,
+     "misclassified_as_target": 0.2006
+    },
+    {
+     "threshold": 0.6,
+     "misclassified_as_target": 0.1544
+    },
+    {
+     "threshold": 0.7,
+     "misclassified_as_target": 0.1028
+    },
+    {
+     "threshold": 0.8,
+     "misclassified_as_target": 0.0711
+    },
+    {
+     "threshold": 0.9,
+     "misclassified_as_target": 0.0306
+    }
+   ],
+   "heldout_n": 1800,
+   "noisy": {},
+   "by_lang_gender": {
+    "cmn_hans_cn/FEMALE": {
+     "n": 849,
+     "accuracy": 0.8492
+    },
+    "cmn_hans_cn/MALE": {
+     "n": 1952,
+     "accuracy": 0.8427
+    },
+    "de_de/MALE": {
+     "n": 240,
+     "accuracy": 0.9083
+    },
+    "en_us/FEMALE": {
+     "n": 443,
+     "accuracy": 0.4244
+    },
+    "en_us/MALE": {
+     "n": 705,
+     "accuracy": 0.7816
+    },
+    "es_419/FEMALE": {
+     "n": 75,
+     "accuracy": 0.9333
+    },
+    "es_419/MALE": {
+     "n": 165,
+     "accuracy": 0.9394
+    },
+    "fr_fr/FEMALE": {
+     "n": 53,
+     "accuracy": 0.6604
+    },
+    "fr_fr/MALE": {
+     "n": 183,
+     "accuracy": 0.6885
+    },
+    "ja_jp/FEMALE": {
+     "n": 99,
+     "accuracy": 0.1616
+    },
+    "ja_jp/MALE": {
+     "n": 1713,
+     "accuracy": 0.613
+    },
+    "ko_kr/FEMALE": {
+     "n": 355,
+     "accuracy": 0.831
+    },
+    "ko_kr/MALE": {
+     "n": 774,
+     "accuracy": 0.7791
+    },
+    "ru_ru/FEMALE": {
+     "n": 141,
+     "accuracy": 0.8936
+    },
+    "ru_ru/MALE": {
+     "n": 99,
+     "accuracy": 0.9293
+    },
+    "th_th/FEMALE": {
+     "n": 240,
+     "accuracy": 0.825
+    },
+    "vi_vn/MALE": {
+     "n": 240,
+     "accuracy": 0.7792
+    }
+   }
+  },
+  "8s": {
+   "crop": {
+    "accuracy": 0.865,
+    "macro_f1": 0.8549,
+    "per_class": {
+     "ja_jp": {
+      "precision": 0.9866,
+      "recall": 0.8041,
+      "f1": 0.8861,
+      "support": 1562
+     },
+     "en_us": {
+      "precision": 0.8909,
+      "recall": 0.656,
+      "f1": 0.7556,
+      "support": 846
+     },
+     "cmn_hans_cn": {
+      "precision": 0.9224,
+      "recall": 0.9602,
+      "f1": 0.9409,
+      "support": 1609
+     },
+     "ko_kr": {
+      "precision": 0.892,
+      "recall": 0.9216,
+      "f1": 0.9065,
+      "support": 663
+     },
+     "unknown": {
+      "precision": 0.6742,
+      "recall": 0.9404,
+      "f1": 0.7854,
+      "support": 1074
+     }
+    },
+    "confusion": [
+     [
+      1256,
+      8,
+      52,
+      29,
+      217
+     ],
+     [
+      6,
+      555,
+      59,
+      29,
+      197
+     ],
+     [
+      0,
+      18,
+      1545,
+      7,
+      39
+     ],
+     [
+      6,
+      5,
+      6,
+      611,
+      35
+     ],
+     [
+      5,
+      37,
+      13,
+      9,
+      1010
+     ]
+    ],
+    "labels": [
+     "ja_jp",
+     "en_us",
+     "cmn_hans_cn",
+     "ko_kr",
+     "unknown"
+    ],
+    "n": 5754
+   },
+   "utterance": {
+    "accuracy": 0.8193,
+    "macro_f1": 0.805,
+    "per_class": {
+     "ja_jp": {
+      "precision": 0.982,
+      "recall": 0.7554,
+      "f1": 0.8539,
+      "support": 650
+     },
+     "en_us": {
+      "precision": 0.8776,
+      "recall": 0.5226,
+      "f1": 0.6551,
+      "support": 576
+     },
+     "cmn_hans_cn": {
+      "precision": 0.8943,
+      "recall": 0.9577,
+      "f1": 0.9249,
+      "support": 945
+     },
+     "ko_kr": {
+      "precision": 0.8817,
+      "recall": 0.9003,
+      "f1": 0.8909,
+      "support": 381
+     },
+     "unknown": {
+      "precision": 0.5635,
+      "recall": 0.925,
+      "f1": 0.7003,
+      "support": 480
+     }
+    },
+    "confusion": [
+     [
+      491,
+      6,
+      40,
+      14,
+      99
+     ],
+     [
+      6,
+      301,
+      52,
+      28,
+      189
+     ],
+     [
+      0,
+      10,
+      905,
+      2,
+      28
+     ],
+     [
+      1,
+      3,
+      6,
+      343,
+      28
+     ],
+     [
+      2,
+      23,
+      9,
+      2,
+      444
+     ]
+    ],
+    "labels": [
+     "ja_jp",
+     "en_us",
+     "cmn_hans_cn",
+     "ko_kr",
+     "unknown"
+    ],
+    "n": 3032
+   },
+   "rejection": [
+    {
+     "threshold": 0.0,
+     "reject_rate": 0.0,
+     "accepted_accuracy": 0.865
+    },
+    {
+     "threshold": 0.4,
+     "reject_rate": 0.0275,
+     "accepted_accuracy": 0.8785
+    },
+    {
+     "threshold": 0.5,
+     "reject_rate": 0.0892,
+     "accepted_accuracy": 0.9078
+    },
+    {
+     "threshold": 0.6,
+     "reject_rate": 0.1729,
+     "accepted_accuracy": 0.9393
+    },
+    {
+     "threshold": 0.7,
+     "reject_rate": 0.2596,
+     "accepted_accuracy": 0.9552
+    },
+    {
+     "threshold": 0.8,
+     "reject_rate": 0.3731,
+     "accepted_accuracy": 0.9681
+    },
+    {
+     "threshold": 0.9,
+     "reject_rate": 0.537,
+     "accepted_accuracy": 0.9801
+    }
+   ],
+   "heldout": [
+    {
+     "threshold": 0.0,
+     "misclassified_as_target": 0.1253
+    },
+    {
+     "threshold": 0.4,
+     "misclassified_as_target": 0.1184
+    },
+    {
+     "threshold": 0.5,
+     "misclassified_as_target": 0.0926
+    },
+    {
+     "threshold": 0.6,
+     "misclassified_as_target": 0.0557
+    },
+    {
+     "threshold": 0.7,
+     "misclassified_as_target": 0.0348
+    },
+    {
+     "threshold": 0.8,
+     "misclassified_as_target": 0.0209
+    },
+    {
+     "threshold": 0.9,
+     "misclassified_as_target": 0.0084
+    }
+   ],
+   "heldout_n": 1436,
+   "noisy": {
+    "snr10": {
+     "accuracy": 0.7626,
+     "macro_f1": 0.7573,
+     "rejection": [
+      {
+       "threshold": 0.0,
+       "reject_rate": 0.0,
+       "accepted_accuracy": 0.7626
+      },
+      {
+       "threshold": 0.4,
+       "reject_rate": 0.0461,
+       "accepted_accuracy": 0.7828
+      },
+      {
+       "threshold": 0.5,
+       "reject_rate": 0.1392,
+       "accepted_accuracy": 0.8211
+      },
+      {
+       "threshold": 0.6,
+       "reject_rate": 0.2574,
+       "accepted_accuracy": 0.8652
+      },
+      {
+       "threshold": 0.7,
+       "reject_rate": 0.3752,
+       "accepted_accuracy": 0.9001
+      },
+      {
+       "threshold": 0.8,
+       "reject_rate": 0.4917,
+       "accepted_accuracy": 0.934
+      },
+      {
+       "threshold": 0.9,
+       "reject_rate": 0.6505,
+       "accepted_accuracy": 0.9677
+      }
+     ]
+    },
+    "snr5": {
+     "accuracy": 0.7294,
+     "macro_f1": 0.7248,
+     "rejection": [
+      {
+       "threshold": 0.0,
+       "reject_rate": 0.0,
+       "accepted_accuracy": 0.7294
+      },
+      {
+       "threshold": 0.4,
+       "reject_rate": 0.0471,
+       "accepted_accuracy": 0.7505
+      },
+      {
+       "threshold": 0.5,
+       "reject_rate": 0.1526,
+       "accepted_accuracy": 0.7935
+      },
+      {
+       "threshold": 0.6,
+       "reject_rate": 0.2772,
+       "accepted_accuracy": 0.8377
+      },
+      {
+       "threshold": 0.7,
+       "reject_rate": 0.3957,
+       "accepted_accuracy": 0.8781
+      },
+      {
+       "threshold": 0.8,
+       "reject_rate": 0.5292,
+       "accepted_accuracy": 0.921
+      },
+      {
+       "threshold": 0.9,
+       "reject_rate": 0.6873,
+       "accepted_accuracy": 0.9583
+      }
+     ]
+    },
+    "snr0": {
+     "accuracy": 0.6799,
+     "macro_f1": 0.6751,
+     "rejection": [
+      {
+       "threshold": 0.0,
+       "reject_rate": 0.0,
+       "accepted_accuracy": 0.6799
+      },
+      {
+       "threshold": 0.4,
+       "reject_rate": 0.064,
+       "accepted_accuracy": 0.7039
+      },
+      {
+       "threshold": 0.5,
+       "reject_rate": 0.1903,
+       "accepted_accuracy": 0.7459
+      },
+      {
+       "threshold": 0.6,
+       "reject_rate": 0.3399,
+       "accepted_accuracy": 0.7957
+      },
+      {
+       "threshold": 0.7,
+       "reject_rate": 0.4748,
+       "accepted_accuracy": 0.8418
+      },
+      {
+       "threshold": 0.8,
+       "reject_rate": 0.606,
+       "accepted_accuracy": 0.8871
+      },
+      {
+       "threshold": 0.9,
+       "reject_rate": 0.7588,
+       "accepted_accuracy": 0.9352
+      }
+     ]
+    }
+   },
+   "by_lang_gender": {
+    "cmn_hans_cn/FEMALE": {
+     "n": 527,
+     "accuracy": 0.9583
+    },
+    "cmn_hans_cn/MALE": {
+     "n": 1082,
+     "accuracy": 0.9612
+    },
+    "de_de/MALE": {
+     "n": 182,
+     "accuracy": 0.989
+    },
+    "en_us/FEMALE": {
+     "n": 343,
+     "accuracy": 0.2886
+    },
+    "en_us/MALE": {
+     "n": 503,
+     "accuracy": 0.9066
+    },
+    "es_419/FEMALE": {
+     "n": 53,
+     "accuracy": 0.9811
+    },
+    "es_419/MALE": {
+     "n": 133,
+     "accuracy": 0.9925
+    },
+    "fr_fr/FEMALE": {
+     "n": 35,
+     "accuracy": 0.7143
+    },
+    "fr_fr/MALE": {
+     "n": 113,
+     "accuracy": 0.8053
+    },
+    "ja_jp/FEMALE": {
+     "n": 79,
+     "accuracy": 0.0633
+    },
+    "ja_jp/MALE": {
+     "n": 1483,
+     "accuracy": 0.8436
+    },
+    "ko_kr/FEMALE": {
+     "n": 235,
+     "accuracy": 0.9489
+    },
+    "ko_kr/MALE": {
+     "n": 428,
+     "accuracy": 0.9065
+    },
+    "ru_ru/FEMALE": {
+     "n": 101,
+     "accuracy": 1.0
+    },
+    "ru_ru/MALE": {
+     "n": 57,
+     "accuracy": 1.0
+    },
+    "th_th/FEMALE": {
+     "n": 192,
+     "accuracy": 0.9635
+    },
+    "vi_vn/MALE": {
+     "n": 208,
+     "accuracy": 0.899
+    }
+   }
+  }
+ },
+ "eval_sec": 80.4
+}

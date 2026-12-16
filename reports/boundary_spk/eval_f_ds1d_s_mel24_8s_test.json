@@ -1,0 +1,211 @@
+{
+ "model": "f_ds1d_s_mel24_8s",
+ "format": "int8",
+ "split": "test",
+ "methods": {
+  "fixed_raw": {
+   "clean": {
+    "n_files": 200,
+    "n_gt": 610,
+    "n_pred": 809,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.0569,
+      "recall": 0.0754,
+      "f1": 0.0648
+     },
+     "0.5s": {
+      "precision": 0.0927,
+      "recall": 0.123,
+      "f1": 0.1057
+     },
+     "1s": {
+      "precision": 0.1953,
+      "recall": 0.259,
+      "f1": 0.2227
+     },
+     "2s": {
+      "precision": 0.3585,
+      "recall": 0.4754,
+      "f1": 0.4087
+     }
+    },
+    "mae_sec": 0.4992,
+    "over_splits": 651,
+    "misses": 452,
+    "insertion_splits": 31,
+    "frame_label_accuracy": 0.6636,
+    "inferences_per_audio_sec": 0.131,
+    "wall_sec": 0.48,
+    "params": {
+     "method": "fixed",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.5,
+     "conf_threshold": 0.0,
+     "switch_penalty": 0.0,
+     "min_segment_sec": 0.0,
+     "snap_radius_sec": 0.0,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 0.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   },
+   "noisy": {
+    "n_files": 200,
+    "n_gt": 610,
+    "n_pred": 844,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.0498,
+      "recall": 0.0689,
+      "f1": 0.0578
+     },
+     "0.5s": {
+      "precision": 0.0829,
+      "recall": 0.1148,
+      "f1": 0.0963
+     },
+     "1s": {
+      "precision": 0.1754,
+      "recall": 0.2426,
+      "f1": 0.2036
+     },
+     "2s": {
+      "precision": 0.327,
+      "recall": 0.4525,
+      "f1": 0.3796
+     }
+    },
+    "mae_sec": 0.4971,
+    "over_splits": 696,
+    "misses": 462,
+    "insertion_splits": 37,
+    "frame_label_accuracy": 0.595,
+    "inferences_per_audio_sec": 0.133,
+    "wall_sec": 0.4,
+    "params": {
+     "method": "fixed",
+     "hop_sec": 0.5,
+     "min_speech_ratio": 0.5,
+     "conf_threshold": 0.0,
+     "switch_penalty": 0.0,
+     "min_segment_sec": 0.0,
+     "snap_radius_sec": 0.0,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 0.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   }
+  },
+  "stream": {
+   "clean": {
+    "n_files": 200,
+    "n_gt": 610,
+    "n_pred": 603,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.3798,
+      "recall": 0.3754,
+      "f1": 0.3776
+     },
+     "0.5s": {
+      "precision": 0.3997,
+      "recall": 0.3951,
+      "f1": 0.3974
+     },
+     "1s": {
+      "precision": 0.5804,
+      "recall": 0.5738,
+      "f1": 0.5771
+     },
+     "2s": {
+      "precision": 0.738,
+      "recall": 0.7295,
+      "f1": 0.7337
+     }
+    },
+    "mae_sec": 0.2755,
+    "over_splits": 253,
+    "misses": 260,
+    "insertion_splits": 23,
+    "frame_label_accuracy": 0.7742,
+    "inferences_per_audio_sec": 3.967,
+    "wall_sec": 5.06,
+    "params": {
+     "method": "stream",
+     "hop_sec": 0.24,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0.0,
+     "switch_penalty": 4.0,
+     "min_segment_sec": 4.0,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 3.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   },
+   "noisy": {
+    "n_files": 200,
+    "n_gt": 610,
+    "n_pred": 585,
+    "by_tol": {
+     "0.25s": {
+      "precision": 0.1521,
+      "recall": 0.1459,
+      "f1": 0.149
+     },
+     "0.5s": {
+      "precision": 0.294,
+      "recall": 0.282,
+      "f1": 0.2879
+     },
+     "1s": {
+      "precision": 0.5145,
+      "recall": 0.4934,
+      "f1": 0.5038
+     },
+     "2s": {
+      "precision": 0.6427,
+      "recall": 0.6164,
+      "f1": 0.6293
+     }
+    },
+    "mae_sec": 0.4541,
+    "over_splits": 284,
+    "misses": 309,
+    "insertion_splits": 23,
+    "frame_label_accuracy": 0.6772,
+    "inferences_per_audio_sec": 3.979,
+    "wall_sec": 5.25,
+    "params": {
+     "method": "stream",
+     "hop_sec": 0.24,
+     "min_speech_ratio": 0.2,
+     "conf_threshold": 0.0,
+     "switch_penalty": 4.0,
+     "min_segment_sec": 4.0,
+     "snap_radius_sec": 0.6,
+     "min_gap_sec": 0.15,
+     "fine_step_sec": 0.1,
+     "win_sec": 3.0,
+     "refine_sec": 0.0,
+     "vad_rel_db": 35.0,
+     "vad_abs_db": -55.0,
+     "vad_percentile": 99.0
+    }
+   }
+  }
+ }
+}
