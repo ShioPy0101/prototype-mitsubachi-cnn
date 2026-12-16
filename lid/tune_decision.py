@@ -4,6 +4,8 @@ dev の区間ごとの得点（eval_decision --save-raw）から、次を満た�
   - 各段（有効窓数の範囲）に入る区間について、条件ごとの誤確定の割合 ≤ target
   - 各条件（5 / 10 / 20 秒、無音を挟む 10 秒、雑音 SNR 10 dB の 10 秒）の誤確定の割合 ≤ target
 誤確定 = 誤った対象言語の確定 + 未知言語（対象外）の受理。窓は 3 秒・1 秒ホップ、集約は確率の平均。
+--targets-only: 入力は対象 4 言語のみと想定し、未知言語の区間を除いて誤確定を数える（運用上、対象外の言語はほぼ来ない場合）。
+--apply <policy.json>: 決めたパラメータを別の raw（例: test）にそのまま適用して結果だけを出す（調整はしない）。
 
     python -m lid.tune_decision --raw runs/<run>/dec_spk_dev_model_lidw.raw.npz --out reports/speaker/decision_policy.json
 """
@@ -23,9 +25,16 @@ CONDS = ["seg5s_win3s", "seg10s_win3s", "seg20s_win3s", "gapped10s_win3s", "seg1
 THS = [round(float(x), 2) for x in np.arange(0.40, 0.995, 0.01)]
 
 
-def load(path: Path) -> dict:
+def load(path: Path, targets_only: bool = False, unk: int = -1) -> dict:
     z = np.load(path)
-    return {c: {"sc": z[f"{c}__sc"], "truth": z[f"{c}__truth"]} for c in CONDS}
+    out = {}
+    for c in CONDS:
+        sc, tr = z[f"{c}__sc"], z[f"{c}__truth"]
+        if targets_only:
+            m = tr != unk
+            sc, tr = sc[m], tr[m]
+        out[c] = {"sc": sc, "truth": tr}
+    return out
 
 
 def stats(dec: np.ndarray, truth: np.ndarray, unk: int) -> dict:
@@ -49,12 +58,26 @@ def main(argv=None):
     ap.add_argument("--raw", required=True)
     ap.add_argument("--labels", default=None, help="labels.json（既定: raw と同じ run の labels.json）")
     ap.add_argument("--target", type=float, default=0.02)
+    ap.add_argument("--targets-only", action="store_true", help="未知言語の区間を除いて誤確定を数える")
+    ap.add_argument("--apply", default=None, help="このパラメータ（policy json）を raw に適用するだけ")
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
     raw = Path(args.raw)
     labels = json.loads(Path(args.labels or raw.parent / "labels.json").read_text())
     unk = labels.index("unknown")
-    data = load(raw)
+    data = load(raw, args.targets_only, unk)
+    if args.apply:
+        pol = json.loads(Path(args.apply).read_text())
+        pp = pol["params"]
+        p = DecisionParams(method=pp["method"], threshold=pp["threshold"], min_agree=pp["min_agree"],
+                           min_windows=pp["min_windows"], min_speech=pp["min_speech"], tiers=tuple(tuple(t) for t in pp["tiers"]))
+        res = run_policy(data, p, unk)
+        out = {"source": str(raw), "policy": args.apply, "targets_only": args.targets_only, "params": pp,
+               "mean_coverage": round(float(np.mean([r["coverage"] for r in res.values()])), 4), "conditions": res}
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(json.dumps(out, indent=1, ensure_ascii=False))
+        print(json.dumps(out, indent=1, ensure_ascii=False))
+        return
     print("有効窓数の分布:", {c: np.percentile(v["sc"][:, 3], [10, 50, 90]).tolist() for c, v in data.items()})
 
     def tier_threshold(lo: int, hi: int) -> float | None:
@@ -96,7 +119,7 @@ def main(argv=None):
             single = (t, float(np.mean([x["coverage"] for x in r.values()])), r)
             break
     cov, p, res = best
-    out = {"source": str(raw), "target_risk": args.target, "window": {"win_sec": 3.0, "hop_sec": 1.0},
+    out = {"source": str(raw), "target_risk": args.target, "targets_only": args.targets_only, "window": {"win_sec": 3.0, "hop_sec": 1.0},
            "params": {"method": p.method, "threshold": p.threshold, "min_agree": p.min_agree, "min_windows": p.min_windows,
                       "min_speech": p.min_speech, "tiers": [list(t) for t in p.tiers]},
            "dev": {"mean_coverage": round(cov, 4), "conditions": res},
