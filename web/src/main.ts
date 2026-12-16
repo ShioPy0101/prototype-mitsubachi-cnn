@@ -69,6 +69,7 @@ function currentDecision(): DecisionParams {
 
 const REASONS: Record<Decision['reason'], string> = {
   ok: '',
+  context: '前後の区間から補完',
   no_speech: '発話なし',
   too_few_windows: '発話が短い',
   unknown_class: '対象外の言語',
@@ -76,6 +77,7 @@ const REASONS: Record<Decision['reason'], string> = {
   disagreement: '窓間で不一致',
 };
 const decisionText = (d: Decision) =>
+  d.reason === 'context' ? `${langName(d.label)}（${REASONS.context}）` :
   d.decided ? `${langName(d.label)}（${d.conf.toFixed(2)}）` : `判定保留（${REASONS[d.reason]}${d.top >= 0 ? `・最有力 ${langName(d.top)} ${d.conf.toFixed(2)}` : ''}）`;
 
 function renderDecision() {

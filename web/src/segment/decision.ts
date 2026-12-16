@@ -6,7 +6,9 @@
  *  2. 集約: majority（最尤クラスの得票率）/ weighted（最大確率で重み付けした得票率）/ mean（確率の平均）
  *  3. 有効な窓が min_windows 未満・最上位が unknown クラス・信頼度 < しきい値・窓間の一致率 < min_agree なら unknown
  *     しきい値は tiers があれば有効窓数に応じて変える（窓が少ない短い区間ほど高い）。既定値は dev で決めたもの
- *     （reports/speaker/decision_policy.json, 3 秒窓・1 秒ホップ前提）
+ *     （reports/speaker/decision_policy_targets_only_r1.json: 対象 4 言語の区間で誤確定 ≤ 1%, 3 秒窓・1 秒ホップ前提。
+     入力は対象言語だけと想定し、学習にない言語の受理は考慮しない）
+ 4. fillByContext: unknown の区間の前後が同じ言語なら、その言語で補完する（任意。区間の並びがある場合）
  * 日本語へのフォールバック等はここでは行わない（unknown の扱いはアプリケーション側で決める）。
  */
 import { WindowResult } from './boundary';
@@ -31,14 +33,14 @@ export function thresholdFor(p: DecisionParams, n: number): number {
 
 export const DEFAULT_DECISION: DecisionParams = {
   method: 'mean',
-  threshold: 0.94,
+  threshold: 0.64,
   min_agree: 0,
   min_windows: 1,
   min_speech: 0.5,
   tiers: [
-    [1, 0.94],
-    [4, 0.76],
-    [15, 0.49],
+    [1, 0.64],
+    [4, 0.6],
+    [15, 0.4],
   ],
 };
 
@@ -52,7 +54,7 @@ export interface Decision {
   conf: number;
   agree: number;
   nWindows: number;
-  reason: 'ok' | 'no_speech' | 'too_few_windows' | 'unknown_class' | 'low_confidence' | 'disagreement';
+  reason: 'ok' | 'context' | 'no_speech' | 'too_few_windows' | 'unknown_class' | 'low_confidence' | 'disagreement';
 }
 
 export function aggregate(probs: ArrayLike<number>[], method: AggMethod, nClasses: number): Float64Array {
@@ -126,4 +128,22 @@ export function decideRange(
     unknownIdx,
     p,
   );
+}
+
+/**
+ * 文脈による簡単な補完。unknown の区間について、前後の区間（発話のない区間は飛ばす）が同じ言語に確定していれば、
+ * その言語で確定する（reason = 'context'）。補完に使うのは元の判定だけで、補完結果を連鎖させない。lid/decision.py の fill_by_context と同じ定義。
+ */
+export function fillByContext(ds: Decision[], unknownIdx: number): Decision[] {
+  const valid = ds.map((d) => d.reason !== 'no_speech');
+  return ds.map((d, i) => {
+    if (d.decided || !valid[i]) return d;
+    let prev: Decision | undefined;
+    for (let j = i - 1; j >= 0; j--) if (valid[j]) { prev = ds[j]; break; }
+    let next: Decision | undefined;
+    for (let j = i + 1; j < ds.length; j++) if (valid[j]) { next = ds[j]; break; }
+    if (prev?.decided && next?.decided && prev.label === next.label && prev.label !== unknownIdx)
+      return { ...d, label: prev.label, decided: true, reason: 'context' };
+    return d;
+  });
 }

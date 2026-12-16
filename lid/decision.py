@@ -73,3 +73,20 @@ def decide(c: int, conf: float, agree: float, n: int, unknown_idx: int, p: Decis
     if c < 0 or n < p.min_windows or c == unknown_idx or conf < p.threshold_for(n) or agree < p.min_agree:
         return unknown_idx
     return c
+
+
+def fill_by_context(labels, unknown_idx: int, valid=None) -> list:
+    """文脈による簡単な補完: unknown の区間の前後（発話のない区間は飛ばす）が同じ言語に確定していれば、その言語にする。
+    補完に使うのは元の判定だけ（補完した結果を連鎖させない）。valid=False の区間（発話なし）は補完しない。
+    web/src/segment/decision.ts の fillByContext と同じ定義。"""
+    labels = [int(x) for x in labels]
+    valid = [True] * len(labels) if valid is None else [bool(v) for v in valid]
+    out = list(labels)
+    for i, lab in enumerate(labels):
+        if lab != unknown_idx or not valid[i]:
+            continue
+        prev = next((labels[j] for j in range(i - 1, -1, -1) if valid[j]), None)
+        nxt = next((labels[j] for j in range(i + 1, len(labels)) if valid[j]), None)
+        if prev is not None and prev == nxt and prev != unknown_idx:
+            out[i] = prev
+    return out

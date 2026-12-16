@@ -187,3 +187,32 @@ describe('decision parity (lid/decision.py)', () => {
     }
   });
 });
+
+describe('fillByContext (lid/decision.py の fill_by_context と同じケース)', () => {
+  // U = unknown(4), null = 発話なし
+  const cases: [(number | null)[], (number | null)[]][] = [
+    [[0, 4, 0], [0, 0, 0]],
+    [[0, 4, 1], [0, 4, 1]],
+    [[4, 0, 4], [4, 0, 4]],
+    [[0, 4, 4, 0], [0, 4, 4, 0]],
+    [[0, null, 4, null, 0], [0, null, 0, null, 0]],
+    [[0, 4, null], [0, 4, null]],
+  ];
+  it('前後が同じ言語の unknown だけを補完する', async () => {
+    const { fillByContext } = await import('../src/segment/decision');
+    for (const [src, want] of cases) {
+      const ds = src.map((x) => ({
+        label: x ?? 4,
+        decided: x !== null && x !== 4,
+        top: x ?? -1,
+        conf: 0.9,
+        agree: 1,
+        nWindows: x === null ? 0 : 3,
+        reason: (x === null ? 'no_speech' : x === 4 ? 'low_confidence' : 'ok') as 'ok' | 'no_speech' | 'low_confidence',
+      }));
+      const got = fillByContext(ds, 4);
+      expect(got.map((d) => (d.reason === 'no_speech' ? null : d.label))).toEqual(want);
+      got.forEach((d, i) => expect(d.reason === 'context').toBe(src[i] === 4 && want[i] !== 4));
+    }
+  });
+});

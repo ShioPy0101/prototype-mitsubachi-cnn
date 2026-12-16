@@ -92,3 +92,23 @@ def test_stream_chunking_is_exact():
     net_all = StreamNet(ops, win_frames=1000, radius=1000)
     ref = run_ops(ops, feats[None, None])
     assert np.abs(net_all.window_logits(net_all.frame_features(feats), [0]) - ref).max() < 1e-3
+
+
+# U = unknown(4), None = 発話なし。web/test/parity.test.ts の fillByContext と同じケース
+FILL_CASES = [
+    ([0, 4, 0], [0, 0, 0]),
+    ([0, 4, 1], [0, 4, 1]),
+    ([4, 0, 4], [4, 0, 4]),
+    ([0, 4, 4, 0], [0, 4, 4, 0]),  # 補完結果を連鎖させない
+    ([0, None, 4, None, 0], [0, None, 0, None, 0]),  # 発話なしの区間は飛ばす
+    ([0, 4, None], [0, 4, None]),
+]
+
+
+def test_fill_by_context():
+    from lid.decision import fill_by_context
+
+    for src, want in FILL_CASES:
+        labels = [4 if x is None else x for x in src]
+        got = fill_by_context(labels, 4, valid=[x is not None for x in src])
+        assert got == [4 if x is None else x for x in want], src

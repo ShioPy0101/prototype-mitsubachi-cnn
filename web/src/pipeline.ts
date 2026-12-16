@@ -4,7 +4,7 @@ import { FeatureConfig, LogMelExtractor, frameEnergyDb, sliceFrames } from './ds
 import { BoundaryParams, SegmentResult, framesForSec, segmentAudio } from './segment/boundary';
 import { StreamRunner } from './infer/stream';
 import { softmax } from './infer/lidw';
-import { DEFAULT_DECISION, Decision, DecisionParams, decideRange } from './segment/decision';
+import { DEFAULT_DECISION, Decision, DecisionParams, decideRange, fillByContext } from './segment/decision';
 
 export interface ModelMeta {
   name: string;
@@ -89,7 +89,10 @@ export async function analyze(
   const unk = meta.labels.indexOf('unknown');
   const decisions: Decisions = {
     audio: decideRange(result.windows, win, 0, feats.frames, K, unk, decision),
-    segments: result.segments.map((sg) => decideRange(result.windows, win, sg.start, sg.end, K, unk, decision)),
+    segments: fillByContext(
+      result.segments.map((sg) => decideRange(result.windows, win, sg.start, sg.end, K, unk, decision)),
+      unk,
+    ),
   };
   const t2 = now();
   const audioSec = wave.length / meta.features.sample_rate;

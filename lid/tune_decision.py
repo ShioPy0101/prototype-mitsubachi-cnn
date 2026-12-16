@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .decision import DecisionParams, decide
+from .decision import DecisionParams, decide, fill_by_context
 
 CONDS = ["seg5s_win3s", "seg10s_win3s", "seg20s_win3s", "gapped10s_win3s", "seg10s_snr10_win3s"]
 THS = [round(float(x), 2) for x in np.arange(0.40, 0.995, 0.01)]
@@ -33,7 +33,7 @@ def load(path: Path, targets_only: bool = False, unk: int = -1) -> dict:
         if targets_only:
             m = tr != unk
             sc, tr = sc[m], tr[m]
-        out[c] = {"sc": sc, "truth": tr}
+        out[c] = {"sc": sc, "truth": tr, "speaker": z[f"{c}__speaker"][m] if targets_only else z[f"{c}__speaker"]}
     return out
 
 
@@ -45,10 +45,15 @@ def stats(dec: np.ndarray, truth: np.ndarray, unk: int) -> dict:
             "n_decided": int(d.sum()), "n_wrong": int(wrong.sum())}
 
 
-def run_policy(data: dict, p: DecisionParams, unk: int) -> dict:
+def run_policy(data: dict, p: DecisionParams, unk: int, context_fill: bool = False) -> dict:
     out = {}
     for c, v in data.items():
         dec = np.array([decide(int(a), b, g, int(n), unk, p) for a, b, g, n in v["sc"]])
+        if context_fill:  # 同じ話者の連続した区間（評価データでは同じ話者 = 同じ言語。言語の切り替わりは含まない）
+            spk = v["speaker"]
+            for s_ in np.unique(spk):
+                idx = np.flatnonzero(spk == s_)
+                dec[idx] = fill_by_context(dec[idx], unk, valid=v["sc"][idx, 0] >= 0)
         out[c] = stats(dec, v["truth"], unk)
     return out
 
@@ -60,6 +65,7 @@ def main(argv=None):
     ap.add_argument("--target", type=float, default=0.02)
     ap.add_argument("--targets-only", action="store_true", help="未知言語の区間を除いて誤確定を数える")
     ap.add_argument("--apply", default=None, help="このパラメータ（policy json）を raw に適用するだけ")
+    ap.add_argument("--context-fill", action="store_true", help="--apply 時に前後の区間による補完を適用する")
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
     raw = Path(args.raw)
@@ -71,8 +77,8 @@ def main(argv=None):
         pp = pol["params"]
         p = DecisionParams(method=pp["method"], threshold=pp["threshold"], min_agree=pp["min_agree"],
                            min_windows=pp["min_windows"], min_speech=pp["min_speech"], tiers=tuple(tuple(t) for t in pp["tiers"]))
-        res = run_policy(data, p, unk)
-        out = {"source": str(raw), "policy": args.apply, "targets_only": args.targets_only, "params": pp,
+        res = run_policy(data, p, unk, args.context_fill)
+        out = {"source": str(raw), "policy": args.apply, "targets_only": args.targets_only, "context_fill": args.context_fill, "params": pp,
                "mean_coverage": round(float(np.mean([r["coverage"] for r in res.values()])), 4), "conditions": res}
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(json.dumps(out, indent=1, ensure_ascii=False))
