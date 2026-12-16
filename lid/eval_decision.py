@@ -185,7 +185,8 @@ def evaluate(predict, prep: Prepared, data_root, split: str, labels, durs=(5.0, 
                                        unk, sc[:, 0]).astype(int)
                         per_spk = speaker_stats(dec, segs, spk, unk)
                     if vad and raw is not None and m == "mean":
-                        raw[key] = {"sc": sc, "truth": truth, "speaker": np.array([str(spk[ei]) for _, _, ei in segs])}
+                        raw[key] = {"sc": sc, "truth": truth, "speaker": np.array([str(spk[ei]) for _, _, ei in segs]),
+                                    "lang": np.array([prep.index[ei]["lang"] for _, _, ei in segs])}
                     if vad and policy is not None and m == policy.method:
                         pdec = apply_policy(sc, labels.index("unknown"), policy)
                         entry["policy"] = {**metrics_at(pdec, truth, labels),
@@ -224,7 +225,7 @@ def main(argv=None):
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--add-noisy", action="store_true", help="既存の結果に雑音条件だけを追加する")
     ap.add_argument("--policy", default=None, help="判定パラメータ JSON（dev で決めたもの）を固定して評価する")
-    ap.add_argument("--save-raw", action="store_true", help="区間ごとの得点を npz に保存する（判定パラメータの調整用, dev のみ）")
+    ap.add_argument("--save-raw", action="store_true", help="区間ごとの得点を npz に保存する（dev: 判定パラメータの調整用 / test: 誤りの内訳分析のみ）")
     ap.add_argument("--final", action="store_true", help="test の評価を許可する（構成確定後のみ）")
     args = ap.parse_args(argv)
     if args.split == "test" and not args.final:
@@ -265,8 +266,8 @@ def main(argv=None):
             pj = json.loads(Path(args.policy).read_text())
             policy = DecisionParams(**{**pj["params"], "tiers": tuple(tuple(t) for t in pj["params"].get("tiers", ()))})
         raw = {} if args.save_raw else None
-        if args.save_raw and args.split != "dev":
-            raise SystemExit("--save-raw は dev のみ")
+        if args.save_raw and args.split != "dev" and not args.final:
+            raise SystemExit("--save-raw は dev のみ（test は --final で誤りの内訳分析のみ。パラメータ調整に使わない）")
         res = evaluate(predict, prep, args.data, args.split, be.labels, policy=policy, raw=raw)
         if raw:
             np.savez_compressed(path.with_suffix(".raw.npz"), **{f"{k}__{f}": v[f] for k, v in raw.items() for f in v})

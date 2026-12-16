@@ -1,9 +1,10 @@
 # 引き継ぎ: Mitsubachi LID
 
-最終更新: 2026-12-15。研究プロトタイプ。Mitsubachi 本体（Ruby/Go/Front/Gateway/DevKit/Infra）は未変更。
-Git: リポジトリ `ShioPy0101/prototype-mitsubachi-cnn`（origin 設定済み）。**未コミット**（コミット・push はユーザー指示待ち）。
+最終更新: 2026-12-16。研究プロトタイプ。Mitsubachi 本体（Ruby/Go/Front/Gateway/DevKit/Infra）は未変更。
+Git: `ShioPy0101/prototype-mitsubachi-cnn`。PR #1（ベースライン, `feature/lid-baseline`）、PR #2（話者汎化, `feature/speaker-generalization`, base は #1）。
 
-数値の要約・選定構成は [reports/SUMMARY.md](reports/SUMMARY.md)、手順は [README.md](README.md)。
+数値の要約・選定構成は [reports/SUMMARY.md](reports/SUMMARY.md)（§0 が話者汎化版）、手順は [README.md](README.md)、
+話者汎化の実験記録は [reports/speaker/DECISIONS.md](reports/speaker/DECISIONS.md)。
 
 ## 1. 実装したもの
 
@@ -23,15 +24,20 @@ Git: リポジトリ `ShioPy0101/prototype-mitsubachi-cnn`（origin 設定済み
 | ブラウザ | Vite + TS。特徴量・推論・境界検出を Web Worker 内で実行。推論方式: TS 直接 / 自作 WASM（SIMD・非 SIMD, 約 1〜2 KB）/ ORT Web WASM / ORT WebGPU | `web/` |
 | 検証 UI | 波形、言語タイムライン、確信度、境界一覧（境界から再生）、区間一覧、モデル容量、初期化・特徴量・推論・境界探索時間、RTF。モデル・方式・パラメータ切替 | `web/index.html`, `web/src/main.ts` |
 | 計測 | ヘッドレス Chromium で方式別に初期化・単一/バッチ推論・特徴量・全体処理・メモリ・転送量を計測 | `web/bench.html`, `web/src/bench.ts`, `web/scripts/bench.mjs` |
-| テスト | Python ↔ TS パリティ（特徴量・ロジット 4 方式・共有畳み込み・境界検出 6 条件）33 件、Python 13 件 | `web/test/parity.test.ts`, `tests/` |
+| テスト | Python ↔ TS パリティ（特徴量・ロジット 4 方式・共有畳み込み・境界検出 6 条件・区間判定 60 ケース）34 件、Python 13 件 | `web/test/parity.test.ts`, `tests/` |
+| 話者分離データ（2026-12-16） | Common Voice 17.0（CC0, ミラー）・Zeroth-Korean（CC BY 4.0）の取得、話者 ID のハッシュで train/dev/test（重複 0 を検証）、同一話者の発話を連結したセッション | `lid/fetch_extra.py`, `lid/prepare_spk.py`, `configs/data_extra.yaml`, `configs/data_spk.yaml` |
+| 話者分析（2026-12-16） | WavLM 話者埋め込みによる FLEURS の擬似話者（分析・均等化のみ）、話者別正解率・F0・音響特徴・線形プローブ | `lid/speaker_embed.py`, `lid/analyze_speakers.py`, `reports/speaker/ANALYSIS.md` |
+| 話者汎化の学習（2026-12-16） | 話者均等化サンプリング、ピッチ・フォルマント・テンポ・EQ の拡張、話者敵対的学習（GRL, 不採用）、学習量の統一 | `lid/augment.py`, `lid/data.py`, `lid/train.py`, `configs/sweep/spk_*.yaml` |
+| 区間判定（2026-12-16） | 窓の集約（多数決 / 重み付き / 確率平均）、無音窓の除外、有効窓数に応じたしきい値で `unknown`（判定保留）。評価は確定率・誤確定・ja→他・他→ja・未知言語の受理・話者別 | `lid/decision.py`, `lid/eval_decision.py`, `lid/tune_decision.py`, `web/src/segment/decision.ts` |
+| 話者単位の評価（2026-12-16） | 話者平均・下位 10%・言語×性別・雑音下。test は `--final` 必須 | `lid/eval_speaker.py`, `lid/spk_report.py` |
 
-## 1.5 現在の状態（2026-12-15 19:00）
+## 1.5 現在の状態（2026-12-16）
 
-- 選定構成 `f_ds1d_s_mel24_8s`（44,549 パラメータ, lidw int8 51 KB）。dev で選定・調整後、test を 1 回評価済み（reports/SUMMARY.md）
-- Web に配置済みのモデル: `f_ds1d_s_mel24_8s`（既定）, `f_ds1d_t_8s`（軽量）, `f_ds1d_s_8s`（Mel 40 比較用）
-- 検証 UI の既定: 推論方式「自動」（WASM SIMD → WASM → TS）、境界探索「共有畳み込み」、パラメータは index.json の推奨値
-- `data/`（約 9 GB）, `runs/`, `artifacts/` は Git 管理外。最終モデルは `artifacts/f_*` と `web/public/models/` にある
-- 実行中のプロセスなし。未コミット（コミット・push はユーザーの指示待ち）
+- 推奨モデル `spk_final_s0`（構造は従来と同じ 44,549 パラメータ, lidw int8 52 KB）。新 dev で選定・調整後、新 test を 1 回評価済み（reports/SUMMARY.md §0）
+- Web に配置済みのモデル: `spk_final_s0`（既定）, `f_ds1d_s_mel24_8s`（ベースライン）, `f_ds1d_t_8s`, `f_ds1d_s_8s`
+- 検証 UI: 音声全体の言語（判定保留の理由付き）と区間ごとの判定を表示。区間判定のしきい値は空欄 = 推奨（有効窓数に応じて自動）
+- `data/`（約 69 GB）, `runs/`, `artifacts/` は Git 管理外。最終モデルは `artifacts/spk_final_s0` と `web/public/models/`
+- 実行中のプロセスなし
 
 ## 2. 方針判断の記録
 
@@ -56,7 +62,17 @@ Git: リポジトリ `ShioPy0101/prototype-mitsubachi-cnn`（origin 設定済み
   WSL のヘッドレス Chromium には実 GPU アダプタがなく（SwiftShader のみ）、**実 GPU での計測は未実施**。
   Windows / macOS の Chrome で `bench.html` を開けば計測できる（結果は JSON で保存可能）。
 - **使わなかったデータ**: VoxLingua107 は話者数が多く有望だが、配布元に到達できず、著者の HF 版のライセンスが CC BY-NC 4.0 のため不採用。
-  Common Voice（CC0）は HF で利用規約の同意（アカウント）が必要なため未使用。
+
+### 話者汎化版（2026-12-16）の判断
+- **原因は女性の声ではなく、学習話者の少なさと偏り**: 未知話者では日本語の男性（0.43）が女性（0.70）より低く、誤りは F0 では説明できず、
+  録音帯域・有声区間の量と関係していた（reports/speaker/ANALYSIS.md）。→ 多話者データの追加と声質・帯域の拡張で対処。
+- **評価を作り直した**: 旧 FLEURS test は確認済み・話者 ID なしのため、話者 ID のある Common Voice / Zeroth で話者を完全に分離した。
+- **目的に合わせて指標を変えた**: Gemini への言語ヒントには「すべてに答える」より「答えた結果が正しい」ことが重要なため、
+  主指標を「誤確定 2% 以下での確定率」にした。窓単位の精度は副指標。
+- **ノイズ拡張は必須**: 雑音のない評価だけでは損に見えるが、ないと雑音下で確定率が 0.07〜0.16 まで落ちる。
+- **蒸留・話者敵対的学習は不採用**: 下位の話者を悪化させた（平均の改善と引き換えにしない方針）。モデルの大型化もしていない。
+- **しきい値は有効窓数に応じて変える**: 短い区間（窓が少ない）ほど誤りやすく、1 つのしきい値では長い区間の確定率が大きく下がる。
+- **日本語へのフォールバックはモデル・ライブラリに入れない**: `unknown` の扱いはアプリが決める。
 
 ## 3. Mitsubachi への統合設計（案・未実装）
 
@@ -72,18 +88,26 @@ Git: リポジトリ `ShioPy0101/prototype-mitsubachi-cnn`（origin 設定済み
 5. **推論方式の選択**: 既定は自作 WASM SIMD。`WebAssembly.validate` で SIMD 非対応なら非 SIMD 版、WASM 不可なら TS 直接推論に
    自動フォールバック。WebGPU は実 GPU 計測で有利と確認できた場合のみ追加を検討。
 6. **Gateway / 利用枠**: 外部 AI を呼ばないため、Gateway の利用枠台帳・Go の再試行判断とは無関係。
+7. **言語ヒント（2026-12-16 追加）**: 文字起こし対象の区間ごとに `decideRange`（`web/src/segment/decision.ts`）で言語を判定し、
+   確定した場合だけ Gemini に言語ヒントとして渡す。`unknown`（判定保留・対象外の言語）のときの扱い（ヒントなし・日本語を既定にする等）は
+   アプリ側で決める。10 秒以上の区間で判定するのが望ましい（5 秒では確定率 0.62・誤確定 3.6%）。
+   誤ったヒントが文字起こしに与える影響は未評価のため、統合前に確認が必要。
 
 ## 4. 残存課題
 
-`reports/SUMMARY.md` §6 を参照。要点:
-1. 話者汎化（特定話者で大きく誤る）→ 多話者データの追加が最優先
-2. 境界検出は分類精度に律速 → 自動分割ではなく「分割候補＋判定保留」として使う
-3. WebGPU・GPU メモリ・モバイル端末は未計測（`bench.html` を実機で実行）
-4. 数時間の音声はチャンク単位の逐次処理への変更が必要
+`reports/SUMMARY.md` §0.6（話者汎化版）と §6（ベースライン）を参照。要点:
+1. 学習にない言語（広東語・ヒンディー語・インドネシア語など）を対象言語と確定することがある（test の誤確定超過の主因）
+2. 判定しきい値は dev の未知言語話者が少なく楽観的だった。より安全側にするなら `lid.tune_decision --target 0.01`
+3. 韓国語の評価データが少ない（30〜40 人）。ko 男性で下位話者が悪化
+4. 放送・会話・実環境の雑音での評価は未実施（利用許諾のあるデータが必要）
+5. WebGPU・GPU メモリ・モバイル端末は未計測。数時間の音声はチャンク単位の逐次処理への変更が必要
 
 ## 5. 次に作業する人へ
 
 - 再現・追加実験: README.md の「再現手順」。比較実験は `configs/sweep/*.yaml` に run を追加して `python -m lid.sweep <yaml>`
 - 新しいモデルを Web に出す: `make export RUN=x && make tune-boundary RUN=x && make web-models WEB_RUNS="x ..." && make fixtures RUN=x && make web-test`
+  （話者汎化版の手順は README「話者汎化版の再現」。区間判定のしきい値は `lid.tune_decision` で dev から決め、`web/src/segment/decision.ts` の既定値に反映）
+- 区間判定の定義を変えたら Python（lid/decision.py）と TS（web/src/segment/decision.ts）の両方を直し、`make fixtures web-test` で一致を確認
+- 話者汎化の実験は `configs/sweep/spk_*.yaml` に run を追加して `python -m lid.sweep <yaml> --post lid.post_spk`、集計は `python -m lid.spk_report`
 - 境界検出パラメータを変えたら Python（lid/boundary.py）と TS（web/src/segment/boundary.ts）の両方を直し、`make fixtures web-test` で一致を確認
 - WSL での注意: CUDA は `LD_LIBRARY_PATH=/usr/lib/wsl/lib` が必要。学習中に GPU で評価を走らせない（GPU メモリが溢れて極端に遅くなる）

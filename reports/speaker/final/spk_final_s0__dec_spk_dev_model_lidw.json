@@ -1,0 +1,1225 @@
+{
+ "run": "spk_final_s0",
+ "backend": "model.lidw",
+ "split": "dev",
+ "headline": {
+  "macro_f1_forced": 0.8947,
+  "coverage@risk1": 0.823,
+  "coverage@risk2": 0.8861,
+  "threshold@risk2": 0.65,
+  "min_agree@risk2": 0.0,
+  "accuracy_decided@risk2": 1.0,
+  "ja_to_other@risk2": 0.0,
+  "other_to_ja@risk2": 0.0075,
+  "unseen_accept@risk2": 0.0176,
+  "coverage@risk5": 0.9347,
+  "spk_speakers_with_wrong_decision@risk2": 0.0,
+  "spk_coverage_bottom10@risk2": 0.0426,
+  "spk_coverage_mean@risk2": 0.8701,
+  "coverage@risk2_snr10": 0.6593
+ },
+ "conditions": {
+  "seg5s_win3s": {
+   "n_segments": 2323,
+   "n_target": 1289,
+   "windows_per_segment": 3.0,
+   "methods": {
+    "majority": {
+     "macro_f1_forced": 0.8158,
+     "coverage_at_risk": {
+      "risk1": null,
+      "risk2": null,
+      "risk5": null
+     },
+     "per_speaker_at_risk2": {}
+    },
+    "weighted": {
+     "macro_f1_forced": 0.8253,
+     "coverage_at_risk": {
+      "risk1": null,
+      "risk2": null,
+      "risk5": null
+     },
+     "per_speaker_at_risk2": {}
+    },
+    "mean": {
+     "macro_f1_forced": 0.8333,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.97,
+       "min_agree": 0.0,
+       "coverage": 0.5415,
+       "accuracy_decided": 0.9986,
+       "unknown_rate": 0.4585,
+       "unseen_accept": 0.0058,
+       "risk": 0.0099,
+       "wrong_decided_per_target": 0.0008,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0026
+      },
+      "risk2": {
+       "threshold": 0.94,
+       "min_agree": 0.0,
+       "coverage": 0.6106,
+       "accuracy_decided": 0.9987,
+       "unknown_rate": 0.3894,
+       "unseen_accept": 0.0135,
+       "risk": 0.0187,
+       "wrong_decided_per_target": 0.0008,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0052
+      },
+      "risk5": {
+       "threshold": 0.8,
+       "min_agree": 0.0,
+       "coverage": 0.7347,
+       "accuracy_decided": 0.9979,
+       "unknown_rate": 0.2653,
+       "unseen_accept": 0.0445,
+       "risk": 0.0483,
+       "wrong_decided_per_target": 0.0016,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.012
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 567,
+      "speakers_with_wrong_decision": 0.0018,
+      "coverage_bottom10": 0.0,
+      "coverage_mean": 0.5801
+     }
+    }
+   }
+  },
+  "seg5s_win8s": {
+   "n_segments": 2323,
+   "n_target": 1289,
+   "windows_per_segment": 1.0,
+   "methods": {
+    "majority": {
+     "macro_f1_forced": 0.761,
+     "coverage_at_risk": {
+      "risk1": null,
+      "risk2": null,
+      "risk5": null
+     },
+     "per_speaker_at_risk2": {}
+    },
+    "weighted": {
+     "macro_f1_forced": 0.761,
+     "coverage_at_risk": {
+      "risk1": null,
+      "risk2": null,
+      "risk5": null
+     },
+     "per_speaker_at_risk2": {}
+    },
+    "mean": {
+     "macro_f1_forced": 0.761,
+     "coverage_at_risk": {
+      "risk1": null,
+      "risk2": {
+       "threshold": 0.99,
+       "min_agree": 0.0,
+       "coverage": 0.5353,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.4647,
+       "unseen_accept": 0.0106,
+       "risk": 0.0157,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0031
+      },
+      "risk5": {
+       "threshold": 0.95,
+       "min_agree": 0.0,
+       "coverage": 0.7106,
+       "accuracy_decided": 0.9934,
+       "unknown_rate": 0.2894,
+       "unseen_accept": 0.0397,
+       "risk": 0.0491,
+       "wrong_decided_per_target": 0.0047,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0094
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 567,
+      "speakers_with_wrong_decision": 0.0,
+      "coverage_bottom10": 0.0,
+      "coverage_mean": 0.5204
+     }
+    }
+   }
+  },
+  "seg10s_win3s": {
+   "n_segments": 1756,
+   "n_target": 904,
+   "windows_per_segment": 8.0,
+   "methods": {
+    "majority": {
+     "macro_f1_forced": 0.8563,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.88,
+       "min_agree": 0.0,
+       "coverage": 0.5697,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.4303,
+       "unseen_accept": 0.0,
+       "risk": 0.0,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0
+      },
+      "risk2": {
+       "threshold": 0.76,
+       "min_agree": 0.0,
+       "coverage": 0.7467,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.2533,
+       "unseen_accept": 0.0082,
+       "risk": 0.0103,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0027
+      },
+      "risk5": {
+       "threshold": 0.63,
+       "min_agree": 0.0,
+       "coverage": 0.8639,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.1361,
+       "unseen_accept": 0.02,
+       "risk": 0.0213,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0089
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 447,
+      "speakers_with_wrong_decision": 0.0,
+      "coverage_bottom10": 0.0,
+      "coverage_mean": 0.7212
+     }
+    },
+    "weighted": {
+     "macro_f1_forced": 0.8891,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.79,
+       "min_agree": 0.0,
+       "coverage": 0.8042,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.1958,
+       "unseen_accept": 0.0082,
+       "risk": 0.0095,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0027
+      },
+      "risk2": {
+       "threshold": 0.74,
+       "min_agree": 0.0,
+       "coverage": 0.8639,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.1361,
+       "unseen_accept": 0.0176,
+       "risk": 0.0188,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0075
+      },
+      "risk5": {
+       "threshold": 0.6,
+       "min_agree": 0.0,
+       "coverage": 0.9347,
+       "accuracy_decided": 0.9988,
+       "unknown_rate": 0.0653,
+       "unseen_accept": 0.0505,
+       "risk": 0.0495,
+       "wrong_decided_per_target": 0.0011,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0184
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 447,
+      "speakers_with_wrong_decision": 0.0,
+      "coverage_bottom10": 0.0056,
+      "coverage_mean": 0.8507
+     }
+    },
+    "mean": {
+     "macro_f1_forced": 0.8947,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.73,
+       "min_agree": 0.0,
+       "coverage": 0.823,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.177,
+       "unseen_accept": 0.0059,
+       "risk": 0.0067,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.002
+      },
+      "risk2": {
+       "threshold": 0.65,
+       "min_agree": 0.0,
+       "coverage": 0.8861,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.1139,
+       "unseen_accept": 0.0176,
+       "risk": 0.0184,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0075
+      },
+      "risk5": {
+       "threshold": 0.54,
+       "min_agree": 0.0,
+       "coverage": 0.9347,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.0653,
+       "unseen_accept": 0.0505,
+       "risk": 0.0484,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0177
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 447,
+      "speakers_with_wrong_decision": 0.0,
+      "coverage_bottom10": 0.0426,
+      "coverage_mean": 0.8701
+     }
+    }
+   }
+  },
+  "seg10s_win8s": {
+   "n_segments": 1756,
+   "n_target": 904,
+   "windows_per_segment": 2.0,
+   "methods": {
+    "majority": {
+     "macro_f1_forced": 0.8606,
+     "coverage_at_risk": {
+      "risk1": null,
+      "risk2": null,
+      "risk5": null
+     },
+     "per_speaker_at_risk2": {}
+    },
+    "weighted": {
+     "macro_f1_forced": 0.8999,
+     "coverage_at_risk": {
+      "risk1": null,
+      "risk2": null,
+      "risk5": null
+     },
+     "per_speaker_at_risk2": {}
+    },
+    "mean": {
+     "macro_f1_forced": 0.9006,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.96,
+       "min_agree": 0.0,
+       "coverage": 0.8684,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.1316,
+       "unseen_accept": 0.0082,
+       "risk": 0.0088,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0027
+      },
+      "risk2": {
+       "threshold": 0.9,
+       "min_agree": 0.0,
+       "coverage": 0.9192,
+       "accuracy_decided": 0.9976,
+       "unknown_rate": 0.0808,
+       "unseen_accept": 0.0164,
+       "risk": 0.0189,
+       "wrong_decided_per_target": 0.0022,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0048
+      },
+      "risk5": {
+       "threshold": 0.72,
+       "min_agree": 0.0,
+       "coverage": 0.9624,
+       "accuracy_decided": 0.9943,
+       "unknown_rate": 0.0376,
+       "unseen_accept": 0.0458,
+       "risk": 0.0484,
+       "wrong_decided_per_target": 0.0055,
+       "ja_to_other": 0.0034,
+       "other_to_ja": 0.0123
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 447,
+      "speakers_with_wrong_decision": 0.0045,
+      "coverage_bottom10": 0.1519,
+      "coverage_mean": 0.9018
+     }
+    }
+   }
+  },
+  "seg20s_win3s": {
+   "n_segments": 677,
+   "n_target": 325,
+   "windows_per_segment": 18.0,
+   "methods": {
+    "majority": {
+     "macro_f1_forced": 0.8606,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.62,
+       "min_agree": 0.0,
+       "coverage": 0.9508,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.0492,
+       "unseen_accept": 0.0057,
+       "risk": 0.0064,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0017
+      },
+      "risk2": {
+       "threshold": 0.51,
+       "min_agree": 0.0,
+       "coverage": 0.9723,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.0277,
+       "unseen_accept": 0.017,
+       "risk": 0.0186,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0052
+      },
+      "risk5": {
+       "threshold": 0.45,
+       "min_agree": 0.0,
+       "coverage": 0.9815,
+       "accuracy_decided": 0.9969,
+       "unknown_rate": 0.0185,
+       "unseen_accept": 0.0284,
+       "risk": 0.0334,
+       "wrong_decided_per_target": 0.0031,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0087
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 239,
+      "speakers_with_wrong_decision": 0.0,
+      "coverage_bottom10": 0.6875,
+      "coverage_mean": 0.9686
+     }
+    },
+    "weighted": {
+     "macro_f1_forced": 0.8604,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.59,
+       "min_agree": 0.0,
+       "coverage": 0.9723,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.0277,
+       "unseen_accept": 0.0085,
+       "risk": 0.0094,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0017
+      },
+      "risk2": {
+       "threshold": 0.59,
+       "min_agree": 0.0,
+       "coverage": 0.9723,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.0277,
+       "unseen_accept": 0.0085,
+       "risk": 0.0094,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0017
+      },
+      "risk5": {
+       "threshold": 0.44,
+       "min_agree": 0.0,
+       "coverage": 0.9908,
+       "accuracy_decided": 0.9969,
+       "unknown_rate": 0.0092,
+       "unseen_accept": 0.0398,
+       "risk": 0.0446,
+       "wrong_decided_per_target": 0.0031,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0122
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 239,
+      "speakers_with_wrong_decision": 0.0,
+      "coverage_bottom10": 0.6875,
+      "coverage_mean": 0.9686
+     }
+    },
+    "mean": {
+     "macro_f1_forced": 0.8728,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.55,
+       "min_agree": 0.0,
+       "coverage": 0.9723,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.0277,
+       "unseen_accept": 0.0085,
+       "risk": 0.0094,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0017
+      },
+      "risk2": {
+       "threshold": 0.49,
+       "min_agree": 0.0,
+       "coverage": 0.9785,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.0215,
+       "unseen_accept": 0.017,
+       "risk": 0.0185,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0052
+      },
+      "risk5": {
+       "threshold": 0.43,
+       "min_agree": 0.0,
+       "coverage": 0.9877,
+       "accuracy_decided": 0.9969,
+       "unknown_rate": 0.0123,
+       "unseen_accept": 0.0398,
+       "risk": 0.0448,
+       "wrong_decided_per_target": 0.0031,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0157
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 239,
+      "speakers_with_wrong_decision": 0.0,
+      "coverage_bottom10": 0.75,
+      "coverage_mean": 0.9749
+     }
+    }
+   }
+  },
+  "seg20s_win8s": {
+   "n_segments": 677,
+   "n_target": 325,
+   "windows_per_segment": 7.0,
+   "methods": {
+    "majority": {
+     "macro_f1_forced": 0.831,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.86,
+       "min_agree": 0.0,
+       "coverage": 0.9323,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.0677,
+       "unseen_accept": 0.0028,
+       "risk": 0.0033,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0017
+      },
+      "risk2": {
+       "threshold": 0.72,
+       "min_agree": 0.0,
+       "coverage": 0.9631,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.0369,
+       "unseen_accept": 0.0142,
+       "risk": 0.0157,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0035
+      },
+      "risk5": {
+       "threshold": 0.58,
+       "min_agree": 0.0,
+       "coverage": 0.9846,
+       "accuracy_decided": 0.9969,
+       "unknown_rate": 0.0154,
+       "unseen_accept": 0.0312,
+       "risk": 0.0363,
+       "wrong_decided_per_target": 0.0031,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0052
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 239,
+      "speakers_with_wrong_decision": 0.0,
+      "coverage_bottom10": 0.6042,
+      "coverage_mean": 0.9603
+     }
+    },
+    "weighted": {
+     "macro_f1_forced": 0.8389,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.84,
+       "min_agree": 0.0,
+       "coverage": 0.9631,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.0369,
+       "unseen_accept": 0.0085,
+       "risk": 0.0095,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0017
+      },
+      "risk2": {
+       "threshold": 0.79,
+       "min_agree": 0.0,
+       "coverage": 0.9662,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.0338,
+       "unseen_accept": 0.017,
+       "risk": 0.0187,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0035
+      },
+      "risk5": {
+       "threshold": 0.58,
+       "min_agree": 0.0,
+       "coverage": 0.9908,
+       "accuracy_decided": 0.9969,
+       "unknown_rate": 0.0092,
+       "unseen_accept": 0.0341,
+       "risk": 0.0389,
+       "wrong_decided_per_target": 0.0031,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0052
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 239,
+      "speakers_with_wrong_decision": 0.0,
+      "coverage_bottom10": 0.625,
+      "coverage_mean": 0.9623
+     }
+    },
+    "mean": {
+     "macro_f1_forced": 0.8412,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.79,
+       "min_agree": 0.0,
+       "coverage": 0.9508,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.0492,
+       "unseen_accept": 0.0085,
+       "risk": 0.0096,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0017
+      },
+      "risk2": {
+       "threshold": 0.69,
+       "min_agree": 0.0,
+       "coverage": 0.9785,
+       "accuracy_decided": 0.9969,
+       "unknown_rate": 0.0215,
+       "unseen_accept": 0.0142,
+       "risk": 0.0186,
+       "wrong_decided_per_target": 0.0031,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0017
+      },
+      "risk5": {
+       "threshold": 0.51,
+       "min_agree": 0.5,
+       "coverage": 0.9908,
+       "accuracy_decided": 0.9969,
+       "unknown_rate": 0.0092,
+       "unseen_accept": 0.0426,
+       "risk": 0.0475,
+       "wrong_decided_per_target": 0.0031,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.007
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 239,
+      "speakers_with_wrong_decision": 0.0042,
+      "coverage_bottom10": 0.7708,
+      "coverage_mean": 0.977
+     }
+    }
+   }
+  },
+  "gapped10s_win3s": {
+   "n_segments": 1756,
+   "n_target": 904,
+   "windows_per_segment": 11.23,
+   "methods": {
+    "majority": {
+     "macro_f1_forced": 0.7658,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.88,
+       "min_agree": 0.0,
+       "coverage": 0.448,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.552,
+       "unseen_accept": 0.0047,
+       "risk": 0.0098,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.002
+      },
+      "risk2": {
+       "threshold": 0.81,
+       "min_agree": 0.0,
+       "coverage": 0.5354,
+       "accuracy_decided": 0.9979,
+       "unknown_rate": 0.4646,
+       "unseen_accept": 0.0094,
+       "risk": 0.0183,
+       "wrong_decided_per_target": 0.0011,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0041
+      },
+      "risk5": {
+       "threshold": 0.67,
+       "min_agree": 0.0,
+       "coverage": 0.7223,
+       "accuracy_decided": 0.9893,
+       "unknown_rate": 0.2777,
+       "unseen_accept": 0.0293,
+       "risk": 0.0472,
+       "wrong_decided_per_target": 0.0077,
+       "ja_to_other": 0.0034,
+       "other_to_ja": 0.0171
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 447,
+      "speakers_with_wrong_decision": 0.0022,
+      "coverage_bottom10": 0.0,
+      "coverage_mean": 0.5515
+     }
+    },
+    "weighted": {
+     "macro_f1_forced": 0.7967,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.89,
+       "min_agree": 0.0,
+       "coverage": 0.4779,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.5221,
+       "unseen_accept": 0.0047,
+       "risk": 0.0092,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0027
+      },
+      "risk2": {
+       "threshold": 0.81,
+       "min_agree": 0.0,
+       "coverage": 0.5985,
+       "accuracy_decided": 0.9982,
+       "unknown_rate": 0.4015,
+       "unseen_accept": 0.0106,
+       "risk": 0.0182,
+       "wrong_decided_per_target": 0.0011,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0048
+      },
+      "risk5": {
+       "threshold": 0.7,
+       "min_agree": 0.0,
+       "coverage": 0.7489,
+       "accuracy_decided": 0.9926,
+       "unknown_rate": 0.2511,
+       "unseen_accept": 0.0352,
+       "risk": 0.0495,
+       "wrong_decided_per_target": 0.0055,
+       "ja_to_other": 0.0034,
+       "other_to_ja": 0.0164
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 447,
+      "speakers_with_wrong_decision": 0.0022,
+      "coverage_bottom10": 0.0,
+      "coverage_mean": 0.6227
+     }
+    },
+    "mean": {
+     "macro_f1_forced": 0.8082,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.83,
+       "min_agree": 0.0,
+       "coverage": 0.4812,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.5188,
+       "unseen_accept": 0.0047,
+       "risk": 0.0091,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.002
+      },
+      "risk2": {
+       "threshold": 0.76,
+       "min_agree": 0.0,
+       "coverage": 0.5819,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.4181,
+       "unseen_accept": 0.0117,
+       "risk": 0.0187,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0055
+      },
+      "risk5": {
+       "threshold": 0.64,
+       "min_agree": 0.0,
+       "coverage": 0.75,
+       "accuracy_decided": 0.9912,
+       "unknown_rate": 0.25,
+       "unseen_accept": 0.034,
+       "risk": 0.0495,
+       "wrong_decided_per_target": 0.0066,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0184
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 447,
+      "speakers_with_wrong_decision": 0.0,
+      "coverage_bottom10": 0.0,
+      "coverage_mean": 0.5977
+     }
+    },
+    "majority_novad": {
+     "macro_f1_forced": 0.7402,
+     "coverage_at_risk": {
+      "risk1": null,
+      "risk2": {
+       "threshold": 0.82,
+       "min_agree": 0.0,
+       "coverage": 0.4192,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.5808,
+       "unseen_accept": 0.0059,
+       "risk": 0.013,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0027
+      },
+      "risk5": {
+       "threshold": 0.67,
+       "min_agree": 0.0,
+       "coverage": 0.6593,
+       "accuracy_decided": 0.9883,
+       "unknown_rate": 0.3407,
+       "unseen_accept": 0.0282,
+       "risk": 0.05,
+       "wrong_decided_per_target": 0.0077,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0184
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 447,
+      "speakers_with_wrong_decision": 0.0,
+      "coverage_bottom10": 0.0,
+      "coverage_mean": 0.4377
+     }
+    },
+    "weighted_novad": {
+     "macro_f1_forced": 0.7699,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.95,
+       "min_agree": 0.0,
+       "coverage": 0.2423,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.7577,
+       "unseen_accept": 0.0023,
+       "risk": 0.009,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0014
+      },
+      "risk2": {
+       "threshold": 0.82,
+       "min_agree": 0.0,
+       "coverage": 0.4989,
+       "accuracy_decided": 0.9978,
+       "unknown_rate": 0.5011,
+       "unseen_accept": 0.0094,
+       "risk": 0.0196,
+       "wrong_decided_per_target": 0.0011,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0055
+      },
+      "risk5": {
+       "threshold": 0.71,
+       "min_agree": 0.0,
+       "coverage": 0.6726,
+       "accuracy_decided": 0.9901,
+       "unknown_rate": 0.3274,
+       "unseen_accept": 0.0282,
+       "risk": 0.0475,
+       "wrong_decided_per_target": 0.0066,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0171
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 447,
+      "speakers_with_wrong_decision": 0.0022,
+      "coverage_bottom10": 0.0,
+      "coverage_mean": 0.5262
+     }
+    },
+    "mean_novad": {
+     "macro_f1_forced": 0.789,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.89,
+       "min_agree": 0.0,
+       "coverage": 0.2622,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.7378,
+       "unseen_accept": 0.0,
+       "risk": 0.0,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0
+      },
+      "risk2": {
+       "threshold": 0.77,
+       "min_agree": 0.0,
+       "coverage": 0.4657,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.5343,
+       "unseen_accept": 0.0094,
+       "risk": 0.0186,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0048
+      },
+      "risk5": {
+       "threshold": 0.64,
+       "min_agree": 0.0,
+       "coverage": 0.6858,
+       "accuracy_decided": 0.9903,
+       "unknown_rate": 0.3142,
+       "unseen_accept": 0.0305,
+       "risk": 0.0495,
+       "wrong_decided_per_target": 0.0066,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0171
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 447,
+      "speakers_with_wrong_decision": 0.0,
+      "coverage_bottom10": 0.0,
+      "coverage_mean": 0.4852
+     }
+    }
+   }
+  },
+  "gapped10s_win8s": {
+   "n_segments": 1756,
+   "n_target": 904,
+   "windows_per_segment": 3.38,
+   "methods": {
+    "majority": {
+     "macro_f1_forced": 0.7403,
+     "coverage_at_risk": {
+      "risk1": null,
+      "risk2": null,
+      "risk5": null
+     },
+     "per_speaker_at_risk2": {}
+    },
+    "weighted": {
+     "macro_f1_forced": 0.7702,
+     "coverage_at_risk": {
+      "risk1": null,
+      "risk2": null,
+      "risk5": null
+     },
+     "per_speaker_at_risk2": {}
+    },
+    "mean": {
+     "macro_f1_forced": 0.7731,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.99,
+       "min_agree": 0.0,
+       "coverage": 0.4403,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.5597,
+       "unseen_accept": 0.0047,
+       "risk": 0.01,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.002
+      },
+      "risk2": {
+       "threshold": 0.97,
+       "min_agree": 0.0,
+       "coverage": 0.552,
+       "accuracy_decided": 0.996,
+       "unknown_rate": 0.448,
+       "unseen_accept": 0.0094,
+       "risk": 0.0197,
+       "wrong_decided_per_target": 0.0022,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0048
+      },
+      "risk5": {
+       "threshold": 0.87,
+       "min_agree": 0.0,
+       "coverage": 0.7212,
+       "accuracy_decided": 0.9908,
+       "unknown_rate": 0.2788,
+       "unseen_accept": 0.0329,
+       "risk": 0.05,
+       "wrong_decided_per_target": 0.0066,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0143
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 447,
+      "speakers_with_wrong_decision": 0.0045,
+      "coverage_bottom10": 0.0,
+      "coverage_mean": 0.5673
+     }
+    },
+    "majority_novad": {
+     "macro_f1_forced": 0.7331,
+     "coverage_at_risk": {
+      "risk1": null,
+      "risk2": null,
+      "risk5": null
+     },
+     "per_speaker_at_risk2": {}
+    },
+    "weighted_novad": {
+     "macro_f1_forced": 0.767,
+     "coverage_at_risk": {
+      "risk1": null,
+      "risk2": null,
+      "risk5": null
+     },
+     "per_speaker_at_risk2": {}
+    },
+    "mean_novad": {
+     "macro_f1_forced": 0.7692,
+     "coverage_at_risk": {
+      "risk1": null,
+      "risk2": {
+       "threshold": 0.96,
+       "min_agree": 0.0,
+       "coverage": 0.5653,
+       "accuracy_decided": 0.9961,
+       "unknown_rate": 0.4347,
+       "unseen_accept": 0.0094,
+       "risk": 0.0193,
+       "wrong_decided_per_target": 0.0022,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0048
+      },
+      "risk5": {
+       "threshold": 0.87,
+       "min_agree": 0.0,
+       "coverage": 0.7046,
+       "accuracy_decided": 0.9906,
+       "unknown_rate": 0.2954,
+       "unseen_accept": 0.0317,
+       "risk": 0.0497,
+       "wrong_decided_per_target": 0.0066,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0143
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 447,
+      "speakers_with_wrong_decision": 0.0045,
+      "coverage_bottom10": 0.0,
+      "coverage_mean": 0.5784
+     }
+    }
+   }
+  },
+  "seg10s_snr10_win3s": {
+   "n_segments": 1756,
+   "n_target": 904,
+   "windows_per_segment": 8.0,
+   "methods": {
+    "majority": {
+     "macro_f1_forced": 0.7666,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.88,
+       "min_agree": 0.0,
+       "coverage": 0.3783,
+       "accuracy_decided": 0.9971,
+       "unknown_rate": 0.6217,
+       "unseen_accept": 0.0012,
+       "risk": 0.0058,
+       "wrong_decided_per_target": 0.0011,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0007
+      },
+      "risk2": {
+       "threshold": 0.76,
+       "min_agree": 0.0,
+       "coverage": 0.5719,
+       "accuracy_decided": 0.9961,
+       "unknown_rate": 0.4281,
+       "unseen_accept": 0.007,
+       "risk": 0.0153,
+       "wrong_decided_per_target": 0.0022,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.002
+      },
+      "risk5": {
+       "threshold": 0.63,
+       "min_agree": 0.0,
+       "coverage": 0.7124,
+       "accuracy_decided": 0.9938,
+       "unknown_rate": 0.2876,
+       "unseen_accept": 0.0305,
+       "risk": 0.0448,
+       "wrong_decided_per_target": 0.0044,
+       "ja_to_other": 0.0034,
+       "other_to_ja": 0.0048
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 447,
+      "speakers_with_wrong_decision": 0.0045,
+      "coverage_bottom10": 0.0,
+      "coverage_mean": 0.5551
+     }
+    },
+    "weighted": {
+     "macro_f1_forced": 0.7925,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.91,
+       "min_agree": 0.0,
+       "coverage": 0.4569,
+       "accuracy_decided": 0.9976,
+       "unknown_rate": 0.5431,
+       "unseen_accept": 0.0035,
+       "risk": 0.0096,
+       "wrong_decided_per_target": 0.0011,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0007
+      },
+      "risk2": {
+       "threshold": 0.83,
+       "min_agree": 0.0,
+       "coverage": 0.5907,
+       "accuracy_decided": 0.9963,
+       "unknown_rate": 0.4093,
+       "unseen_accept": 0.007,
+       "risk": 0.0148,
+       "wrong_decided_per_target": 0.0022,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.002
+      },
+      "risk5": {
+       "threshold": 0.7,
+       "min_agree": 0.0,
+       "coverage": 0.7489,
+       "accuracy_decided": 0.9941,
+       "unknown_rate": 0.2511,
+       "unseen_accept": 0.0352,
+       "risk": 0.0481,
+       "wrong_decided_per_target": 0.0044,
+       "ja_to_other": 0.0034,
+       "other_to_ja": 0.0048
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 447,
+      "speakers_with_wrong_decision": 0.0045,
+      "coverage_bottom10": 0.0,
+      "coverage_mean": 0.5724
+     }
+    },
+    "mean": {
+     "macro_f1_forced": 0.8166,
+     "coverage_at_risk": {
+      "risk1": {
+       "threshold": 0.75,
+       "min_agree": 0.0,
+       "coverage": 0.5697,
+       "accuracy_decided": 1.0,
+       "unknown_rate": 0.4303,
+       "unseen_accept": 0.0059,
+       "risk": 0.0096,
+       "wrong_decided_per_target": 0.0,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0007
+      },
+      "risk2": {
+       "threshold": 0.68,
+       "min_agree": 0.0,
+       "coverage": 0.6593,
+       "accuracy_decided": 0.9983,
+       "unknown_rate": 0.3407,
+       "unseen_accept": 0.0117,
+       "risk": 0.0182,
+       "wrong_decided_per_target": 0.0011,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0027
+      },
+      "risk5": {
+       "threshold": 0.59,
+       "min_agree": 0.0,
+       "coverage": 0.75,
+       "accuracy_decided": 0.9956,
+       "unknown_rate": 0.25,
+       "unseen_accept": 0.0364,
+       "risk": 0.048,
+       "wrong_decided_per_target": 0.0033,
+       "ja_to_other": 0.0,
+       "other_to_ja": 0.0061
+      }
+     },
+     "per_speaker_at_risk2": {
+      "n_speakers": 447,
+      "speakers_with_wrong_decision": 0.0022,
+      "coverage_bottom10": 0.0,
+      "coverage_mean": 0.6485
+     }
+    }
+   }
+  }
+ },
+ "eval_sec": 68.2
+}
