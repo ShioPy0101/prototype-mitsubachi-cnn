@@ -1,0 +1,74 @@
+# 話者汎化 最終学習（dev のみで選定。test は構成確定後に 1 回だけ）
+# 構成: s3b_voice_noise_eq（声質系 + 帯域フィルタ + 弱めのノイズ・残響 + EQ ±9 dB）。Stage 3c の 2 seed 平均で
+#   誤確定 2% 以下での確定率（10 秒区間）が最高（0.841）。学習量を 2 倍（32 epoch）にし、seed 2 本のうち dev の主指標が高い方を採用する。
+#   32 epoch が 16 epoch より dev で良くなければ 16 epoch のモデル（s3b / s3c）を使う。
+common:
+  data: data/prepared/spk
+  features:
+    n_mels: 24
+  crop_sec: 8.0
+  crop_fill: pad
+  epochs: 32
+  patience: 99
+  samples_per_epoch: 24000
+  balance: speaker_sqrt
+  model:
+    arch: ds1d
+    stem:
+      ch: 64
+      k: 3
+      stride: 1
+    kernel: 5
+    pool: stats
+    blocks:
+    - - 64
+      - 2
+      - 1
+    - - 64
+      - 1
+      - 2
+    - - 96
+      - 2
+      - 1
+    - - 96
+      - 1
+      - 2
+    - - 128
+      - 1
+      - 4
+  aug:
+    enabled: true
+    p_speed: 0.5
+    p_pitch: 0.3
+    pitch_semitones: 6.0
+    p_formant: 0.3
+    formant_range:
+    - 0.9
+    - 1.1
+    p_freq_warp: 0.5
+    p_filter: 0.4
+    p_reverb: 0.0
+    p_noise: 0.0
+    p_babble: 0.0
+    p_gain: 0.0
+    p_clip: 0.0
+    spec_time_masks: 0
+    spec_freq_masks: 0
+    p_tempo: 0.0
+    p_eq: 0.0
+runs:
+  spk_final_s0:
+    aug: &id001
+      p_noise: 0.4
+      p_babble: 0.15
+      p_reverb: 0.25
+      p_gain: 0.8
+      p_clip: 0.1
+      p_eq: 0.3
+      eq_db: 9.0
+    seed: 0
+    note: 最終構成（s3b_voice_noise_eq）を 32 epoch（学習量 2 倍）で学習。seed 0
+  spk_final_s1:
+    aug: *id001
+    seed: 1
+    note: 最終構成を 32 epoch で学習。seed 1
